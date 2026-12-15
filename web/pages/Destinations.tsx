@@ -216,7 +216,8 @@ function DestinationForm({
       for (const f of TYPES[type].fields) {
         const v = config[f.key];
         if (f.kind === "checkbox") cleaned[f.key] = v === true;
-        else if (typeof v === "string" && v.trim()) cleaned[f.key] = v.trim();
+        // Empty strings are sent so optional fields can be cleared.
+        else if (typeof v === "string") cleaned[f.key] = v.trim();
       }
       if (destination) {
         await api("PATCH", `/destinations/${destination.id}`, { name, enabled, config: cleaned });

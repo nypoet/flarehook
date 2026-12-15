@@ -355,7 +355,7 @@ function RuleForm({
                   value={quietAction}
                   onChange={(e) => setQuietAction(e.target.value as "drop" | "digest")}
                 >
-                  <option value="digest">Hold for a digest when quiet hours end</option>
+                  <option value="digest">Queue for a digest</option>
                   <option value="drop">Drop the notification</option>
                 </Select>
               )}

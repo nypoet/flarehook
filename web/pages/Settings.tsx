@@ -59,7 +59,7 @@ export function SettingsPage() {
             </>
           )}
         </Field>
-        <Field label="Keep alert log for (days)" help="Older entries are removed once a day.">
+        <Field label="Keep alert log for (days)" help="How many days of alert history to keep.">
           {(id) => (
             <Input
               id={id}

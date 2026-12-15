@@ -147,6 +147,14 @@ describe("destinations", () => {
     expect(fetchSpy.mock.calls[0]?.[0]).toBe(url);
     const sent = JSON.parse(String((fetchSpy.mock.calls[0]?.[1] as RequestInit | undefined)?.body));
     expect(sent.username).toBe("Homelab");
+
+    const cleared = (await (
+      await call("PATCH", `/api/admin/destinations/${id}`, {
+        config: { webhookUrl: MASK, username: "" },
+      })
+    ).json()) as { destination: { config: Record<string, string> } };
+    expect(cleared.destination.config.username).toBeUndefined();
+    expect(cleared.destination.config.webhookUrl).toBe(MASK);
   });
 
   it("rejects invalid config", async () => {
