@@ -1,0 +1,25 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "flarehook",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "observability": { "enabled": true },
+  "assets": {
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*", "/ingest/*", "/auth/*"]
+  },
+  // database_id is intentionally omitted. Wrangler provisions the database on
+  // first deploy; see the wiki for pinning an existing database.
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "flarehook",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "send_email": [{ "name": "EMAIL" }],
+  "vars": {
+    "AUTH_MODE": "access",
+    "EMAIL_FROM": ""
+  }
+}
