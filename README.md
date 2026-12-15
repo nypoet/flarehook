@@ -10,8 +10,7 @@ Workers free tier, using D1 for state.
 [![CI](https://github.com/nypoet/flarehook/actions/workflows/ci.yml/badge.svg)](https://github.com/nypoet/flarehook/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 
-> Flarehook is in early development. The ingest pipeline works; the dashboard
-> and admin API are in progress. See the
+> Flarehook is in early development and has not had a stable release yet. See the
 > [milestones](https://github.com/nypoet/flarehook/milestones) for what is planned.
 
 ## Features
@@ -27,6 +26,9 @@ Workers free tier, using D1 for state.
   be allowed through.
 - **Destinations**: Discord, Telegram, ntfy, Pushover, Slack and Cloudflare
   Email Routing. Credentials are encrypted at rest with AES-GCM.
+- **Dashboard** for managing sources, destinations and rules, with a live
+  alert log. Sign in through Cloudflare Access or any OpenID Connect provider
+  (Authentik, Authelia, Keycloak, Pocket ID, Google and others).
 - **Free tier friendly**: no KV, small D1 footprint, and well under the 10 ms
   CPU limit per request.
 
@@ -69,6 +71,11 @@ pnpm run deploy
 pnpm exec wrangler d1 migrations apply DB --remote
 openssl rand -base64 32 | pnpm exec wrangler secret put CHANNEL_SECRET_KEY
 ```
+
+Then configure how you sign in to the dashboard: either put the hostname behind
+Cloudflare Access and set `ACCESS_TEAM_DOMAIN` and `ACCESS_AUD`, or set
+`AUTH_MODE` to `oidc` and configure your identity provider. The wiki covers
+both.
 
 Wrangler creates the D1 database on the first deploy. Keep `CHANNEL_SECRET_KEY`
 somewhere safe: destination credentials cannot be decrypted without it.

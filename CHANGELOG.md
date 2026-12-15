@@ -8,6 +8,12 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- Web dashboard for sources, destinations, routing rules, settings and a live
+  alert log, with test alerts for destinations.
+- Admin API under `/api/admin`.
+- Admin sign-in through Cloudflare Access or any OpenID Connect provider
+  (`AUTH_MODE`), with email and group allowlists.
+- Ingest accepts `multipart/form-data` bodies with a `payload` or `data` field.
 - Ingest endpoint `POST /ingest/:sourceSlug` with per-source tokens, accepted as a
   bearer token, `X-Webhook-Token` header, HTTP Basic password or `token` query parameter.
 - Adapters for Uptime Kuma, Proxmox VE, UniFi Alarm Manager, Home Assistant,
