@@ -18,20 +18,9 @@
     }
   ],
   "send_email": [{ "name": "EMAIL" }],
-  // Secrets (set with `wrangler secret put`): CHANNEL_SECRET_KEY, and for OIDC mode
-  // OIDC_CLIENT_SECRET and SESSION_SECRET.
-  "vars": {
-    "EMAIL_FROM": "",
-    // "access" (Cloudflare Access) or "oidc" (built-in OpenID Connect login).
-    "AUTH_MODE": "access",
-    "ACCESS_TEAM_DOMAIN": "",
-    "ACCESS_AUD": "",
-    "OIDC_ISSUER": "",
-    "OIDC_CLIENT_ID": "",
-    "OIDC_SCOPES": "openid email profile",
-    "OIDC_GROUPS_CLAIM": "groups",
-    "ALLOWED_EMAILS": "",
-    "ALLOWED_GROUPS": "",
-    "OIDC_ALLOW_ANY_USER": "false"
-  }
+  // Instance settings (AUTH_MODE, ACCESS_TEAM_DOMAIN, ACCESS_AUD, OIDC_*, ALLOWED_*,
+  // EMAIL_FROM) are set per deployment in the Cloudflare dashboard or with
+  // `wrangler secret put`, not here, so deploys never overwrite them.
+  // keep_vars stops Wrangler from removing variables set in the dashboard.
+  "keep_vars": true
 }
