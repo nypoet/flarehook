@@ -1,0 +1,30 @@
+name: New adapter request
+description: Ask for built-in support for another service's webhooks.
+labels: [enhancement, "area:adapter"]
+body:
+  - type: input
+    id: service
+    attributes:
+      label: Service
+      placeholder: e.g. Gatus, Healthchecks.io, TrueNAS
+    validations:
+      required: true
+  - type: input
+    id: docs
+    attributes:
+      label: Link to the service's webhook documentation
+  - type: textarea
+    id: payloads
+    attributes:
+      label: Sample payloads
+      description: >
+        Paste one or more real payloads, ideally an alert and its recovery.
+        Remove hostnames, tokens and other private details.
+      render: json
+    validations:
+      required: true
+  - type: textarea
+    id: generic
+    attributes:
+      label: Generic adapter
+      description: Have you tried the generic adapter? What did it not cover?

@@ -1,1 +1,105 @@
-# flarehook
+# Flarehook
+
+Homelab alert router and notification gateway that runs on Cloudflare Workers.
+
+Flarehook receives webhooks from the services in your homelab, turns them into
+one common alert format, drops repeats, and sends what is left to Discord,
+Telegram, ntfy, Pushover, Slack or email. It runs entirely on the Cloudflare
+Workers free tier, using D1 for state.
+
+[![CI](https://github.com/nypoet/flarehook/actions/workflows/ci.yml/badge.svg)](https://github.com/nypoet/flarehook/actions/workflows/ci.yml)
+[![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
+
+> Flarehook is in early development. The ingest pipeline works; the dashboard
+> and admin API are in progress. See the
+> [milestones](https://github.com/nypoet/flarehook/milestones) for what is planned.
+
+## Features
+
+- **Built-in adapters** for Uptime Kuma, Proxmox VE, UniFi Alarm Manager,
+  Home Assistant and the *arr apps (Sonarr, Radarr, Lidarr, Readarr, Prowlarr),
+  plus a generic mapper for anything else that sends JSON.
+- **Deduplication** with a cooldown per routing rule. Recoveries are always
+  delivered and include how many repeats were held back. A service that flaps
+  between up and down is damped instead of flooding your phone.
+- **Routing rules** that match on source, minimum severity and tags, with quiet
+  hours that either drop alerts or hold them for a digest. Critical alerts can
+  be allowed through.
+- **Destinations**: Discord, Telegram, ntfy, Pushover, Slack and Cloudflare
+  Email Routing. Credentials are encrypted at rest with AES-GCM.
+- **Free tier friendly**: no KV, small D1 footprint, and well under the 10 ms
+  CPU limit per request.
+
+## How it works
+
+```
+service ──webhook──▶ /ingest/:source ──▶ adapter ──▶ routing ──▶ dedup ──▶ destinations
+                         (token)          (normalize)  (rules)    (D1)      (fan out)
+```
+
+Each source gets its own URL and token. The adapter for that source converts
+the payload into a unified alert with a stable fingerprint. Routing rules decide
+which destinations should hear about it, deduplication decides whether now is
+the right time, and delivery happens after the webhook has already been
+answered with `202 Accepted`.
+
+## Getting started
+
+You need a Cloudflare account and Node.js 22 or newer.
+
+```sh
+git clone https://github.com/nypoet/flarehook.git
+cd flarehook
+pnpm install
+```
+
+### Run locally
+
+```sh
+cp .dev.vars.example .dev.vars    # set CHANNEL_SECRET_KEY
+pnpm db:migrate:local
+pnpm dev
+```
+
+### Deploy
+
+```sh
+pnpm exec wrangler login
+pnpm run deploy
+pnpm exec wrangler d1 migrations apply DB --remote
+openssl rand -base64 32 | pnpm exec wrangler secret put CHANNEL_SECRET_KEY
+```
+
+Wrangler creates the D1 database on the first deploy. Keep `CHANNEL_SECRET_KEY`
+somewhere safe: destination credentials cannot be decrypted without it.
+
+Detailed setup guides for each adapter and destination are in the
+[wiki](https://github.com/nypoet/flarehook/wiki).
+
+## Sending alerts
+
+```sh
+curl -X POST "https://flarehook.example.workers.dev/ingest/my-source" \
+  -H "Authorization: Bearer <source token>" \
+  -H "Content-Type: application/json" \
+  -d @payload.json
+```
+
+The token can also be sent as an `X-Webhook-Token` header, as the password of
+HTTP Basic auth (useful for the *arr apps), or as a `token` query parameter for
+services that cannot set headers.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). Security issues should be reported
+privately as described in [SECURITY.md](SECURITY.md).
+
+## AI assistance
+
+Parts of this project were written with the help of AI coding tools. All code
+is reviewed and tested by the maintainer.
+
+## License
+
+Licensed under the [Apache License 2.0](LICENSE). See [NOTICE](NOTICE) for
+attribution requirements.

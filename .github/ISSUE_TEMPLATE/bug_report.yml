@@ -1,0 +1,46 @@
+name: Bug report
+description: Something is not working as documented.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: Include what you expected to happen instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Create a source with the ... adapter
+        2. Send this payload ...
+        3. ...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Flarehook version
+      placeholder: v0.1.0
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Ingest / adapters
+        - Routing / deduplication
+        - Destinations
+        - Dashboard
+        - Authentication
+        - Deployment
+        - Other
+  - type: textarea
+    id: logs
+    attributes:
+      label: Payload or logs
+      description: Remove tokens, webhook URLs and other secrets before posting.
+      render: json

@@ -1,0 +1,21 @@
+# Changelog
+
+All notable changes to this project are documented here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
+[Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+### Added
+
+- Ingest endpoint `POST /ingest/:sourceSlug` with per-source tokens, accepted as a
+  bearer token, `X-Webhook-Token` header, HTTP Basic password or `token` query parameter.
+- Adapters for Uptime Kuma, Proxmox VE, UniFi Alarm Manager, Home Assistant,
+  Sonarr/Radarr/Lidarr/Readarr/Prowlarr, and a configurable generic JSON mapper.
+- Deduplication with per-rule cooldowns, guaranteed recovery notifications and
+  flap damping.
+- Routing rules with source, severity and tag matching, quiet hours and
+  stop-on-match.
+- Destinations for Discord, Telegram, ntfy, Pushover, Slack and Cloudflare Email
+  Routing, with credentials encrypted at rest.
+- D1 schema, CI workflow and release deploy workflow.
