@@ -34,8 +34,36 @@ export interface Env {
   EMAIL?: SendEmail;
   ASSETS?: Fetcher;
   CHANNEL_SECRET_KEY: string;
-  AUTH_MODE?: string;
   EMAIL_FROM?: string;
+  /** "access" (Cloudflare Access) or "oidc" (built-in OpenID Connect login). */
+  AUTH_MODE?: string;
+  /** Skips admin authentication for requests to localhost. For local development only. */
+  DEV_BYPASS_AUTH?: string;
+  /** Cloudflare Access team domain, e.g. "myteam.cloudflareaccess.com". */
+  ACCESS_TEAM_DOMAIN?: string;
+  /** Application Audience (AUD) tag of the Access application. */
+  ACCESS_AUD?: string;
+  OIDC_ISSUER?: string;
+  OIDC_CLIENT_ID?: string;
+  OIDC_CLIENT_SECRET?: string;
+  /** Space-separated scopes. Defaults to "openid email profile". */
+  OIDC_SCOPES?: string;
+  /** Claim holding group names. Defaults to "groups". */
+  OIDC_GROUPS_CLAIM?: string;
+  /** Comma-separated email addresses allowed to sign in. */
+  ALLOWED_EMAILS?: string;
+  /** Comma-separated groups allowed to sign in. */
+  ALLOWED_GROUPS?: string;
+  /** "true" lets any user the identity provider authenticates sign in. */
+  OIDC_ALLOW_ANY_USER?: string;
+  /** Secret used to sign session cookies in OIDC mode. */
+  SESSION_SECRET?: string;
+}
+
+export interface AdminUser {
+  email: string;
+  name?: string;
+  via: "access" | "oidc" | "dev";
 }
 
 export type AdapterType =

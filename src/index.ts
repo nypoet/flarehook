@@ -1,4 +1,6 @@
 import { Hono } from "hono";
+import { admin } from "./routes/admin";
+import { auth } from "./routes/auth";
 import { ingest } from "./routes/ingest";
 import type { Env } from "./types";
 
@@ -6,6 +8,8 @@ const app = new Hono<{ Bindings: Env }>();
 
 app.get("/api/health", (c) => c.json({ status: "ok" }));
 app.route("/ingest", ingest);
+app.route("/api/admin", admin);
+app.route("/auth", auth);
 
 app.notFound((c) => c.json({ error: "not found" }, 404));
 app.onError((err, c) => {

@@ -18,8 +18,20 @@
     }
   ],
   "send_email": [{ "name": "EMAIL" }],
+  // Secrets (set with `wrangler secret put`): CHANNEL_SECRET_KEY, and for OIDC mode
+  // OIDC_CLIENT_SECRET and SESSION_SECRET.
   "vars": {
+    "EMAIL_FROM": "",
+    // "access" (Cloudflare Access) or "oidc" (built-in OpenID Connect login).
     "AUTH_MODE": "access",
-    "EMAIL_FROM": ""
+    "ACCESS_TEAM_DOMAIN": "",
+    "ACCESS_AUD": "",
+    "OIDC_ISSUER": "",
+    "OIDC_CLIENT_ID": "",
+    "OIDC_SCOPES": "openid email profile",
+    "OIDC_GROUPS_CLAIM": "groups",
+    "ALLOWED_EMAILS": "",
+    "ALLOWED_GROUPS": "",
+    "OIDC_ALLOW_ANY_USER": "false"
   }
 }
