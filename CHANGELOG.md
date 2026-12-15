@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-15
+
 ### Added
 
 - Web dashboard for sources, destinations, routing rules, settings and a live
@@ -25,3 +27,6 @@ All notable changes to this project are documented here. The format follows
 - Destinations for Discord, Telegram, ntfy, Pushover, Slack and Cloudflare Email
   Routing, with credentials encrypted at rest.
 - D1 schema, CI workflow and release deploy workflow.
+
+[Unreleased]: https://github.com/nypoet/flarehook/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/nypoet/flarehook/releases/tag/v0.2.0
