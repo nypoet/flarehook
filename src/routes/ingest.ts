@@ -19,7 +19,7 @@ ingest.post("/:sourceSlug", ingestAuth, async (c) => {
   const text = await c.req.text();
   if (text.length > MAX_BODY_BYTES) return c.json({ error: "payload too large" }, 413);
 
-  const payload = parseBody(text, c.req.header("content-type") ?? "");
+  const payload = await parseBody(text, c.req.header("content-type") ?? "");
   if (payload === undefined) return c.json({ error: "body must be JSON" }, 400);
 
   let alert: ReturnType<typeof adapter.parse>;
@@ -39,7 +39,18 @@ ingest.post("/:sourceSlug", ingestAuth, async (c) => {
 });
 
 /** Parses JSON bodies, and form bodies whose `payload` or `data` field holds JSON. */
-export function parseBody(text: string, contentType: string): unknown {
+export async function parseBody(text: string, contentType: string): Promise<unknown> {
+  if (contentType.includes("multipart/form-data")) {
+    try {
+      const form = await new Response(text, {
+        headers: { "content-type": contentType },
+      }).formData();
+      const field = form.get("payload") ?? form.get("data");
+      return typeof field === "string" ? tryJson(field) : undefined;
+    } catch {
+      return undefined;
+    }
+  }
   if (contentType.includes("application/x-www-form-urlencoded")) {
     const form = new URLSearchParams(text);
     const field = form.get("payload") ?? form.get("data");

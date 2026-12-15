@@ -29,7 +29,7 @@ export function buildTelegramText(n: Notification): string {
   const lines = [
     `${ICONS[label as keyof typeof ICONS] ?? ""} *${escapeMarkdownV2(label)}*: *${escapeMarkdownV2(alert.title)}*`,
   ];
-  if (alert.message) lines.push("", escapeMarkdownV2(truncate(alert.message, 3000)));
+  if (alert.message) lines.push("", escapeMarkdownV2(truncate(alert.message, 1500)));
   const note = suppressedNote(n);
   if (note) lines.push("", `_${escapeMarkdownV2(note)}_`);
   const tags = Object.entries(alert.tags);
@@ -41,6 +41,8 @@ export function buildTelegramText(n: Notification): string {
   }
   lines.push("", `_${escapeMarkdownV2(sourceLine(alert))}_`);
   if (alert.url) lines.push(`[Open](${alert.url.replace(/[)\\]/g, "\\$&")})`);
+  // Escaping can double the length; the message body is capped so the total
+  // stays under Telegram's 4096 character limit.
   return lines.join("\n");
 }
 

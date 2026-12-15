@@ -34,6 +34,7 @@ export async function loadState(env: Env, hash: string): Promise<AlertStateRow |
  *
  * - Repeats of the same firing alert inside the cooldown are suppressed.
  * - A recovery from a delivered firing alert is always delivered.
+ * - A firing alert that follows an info notification is delivered.
  * - A firing alert that follows a delivered recovery inside the cooldown is a
  *   flap: it is held and delivered by the scheduler once the cooldown ends,
  *   unless a recovery arrives first and cancels it.
@@ -64,7 +65,9 @@ export function decide(
         if (withinCooldown && !escalated) return { kind: "suppress", reason: "repeat" };
         return { kind: "notify", suppressedCount: count };
       }
-      if (withinCooldown) return { kind: "suppress", reason: "flap", hold: { dueAt } };
+      if (withinCooldown && state.last_status === "resolved") {
+        return { kind: "suppress", reason: "flap", hold: { dueAt } };
+      }
       return { kind: "notify", suppressedCount: count };
     }
     case "resolved": {

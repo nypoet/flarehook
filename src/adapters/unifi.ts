@@ -53,14 +53,13 @@ export const unifi: Adapter = {
     // State-style triggers (offline/online) share a fingerprint per device.
     // Detection events are unique per event so they are never collapsed.
     const subject = status === "info" ? (eventId ?? str(trigger.timestamp) ?? "") : "state";
-    const fingerprint = [
-      "unifi",
-      ctx.source.slug,
-      slugPart(name),
-      slugPart(device),
-      slugPart(root || key),
-      subject,
-    ].join(":");
+    // State triggers leave out the alarm name, since offline and online are
+    // often configured as separate alarms.
+    const fingerprint = (
+      status === "info"
+        ? ["unifi", ctx.source.slug, slugPart(name), slugPart(device), slugPart(key), subject]
+        : ["unifi", ctx.source.slug, slugPart(device), slugPart(root || key), subject]
+    ).join(":");
 
     const label = key.replace(/[_-]+/g, " ");
     const where = deviceName ?? device;

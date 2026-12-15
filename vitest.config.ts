@@ -12,6 +12,8 @@ export default defineConfig(async () => {
           bindings: {
             TEST_MIGRATIONS: migrations,
             CHANNEL_SECRET_KEY: "test-channel-secret-key-not-for-production",
+            // Keep tests independent of a developer's local .dev.vars.
+            DEV_BYPASS_AUTH: "false",
           },
         },
       }),

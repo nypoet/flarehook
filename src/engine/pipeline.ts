@@ -49,7 +49,12 @@ export async function processAlert(
     return { action: "deduplicated", fingerprint: alert.fingerprint };
   }
 
-  const statements: D1PreparedStatement[] = [stateNotifiedStatement(env, hash, alert, now)];
+  // A notification dropped by quiet hours was never seen, so it does not
+  // update the state; its recovery is then not sent on its own either.
+  const handled = routing.deliver.length > 0 || routing.digest.size > 0;
+  const statements: D1PreparedStatement[] = handled
+    ? [stateNotifiedStatement(env, hash, alert, now)]
+    : [];
   const { raw: _raw, ...stored } = alert;
   for (const [destinationId, ruleId] of routing.digest) {
     statements.push(

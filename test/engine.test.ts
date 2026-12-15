@@ -67,6 +67,11 @@ describe("decide", () => {
     });
   });
 
+  it("delivers a firing alert that follows an info notification", () => {
+    const s = state({ last_status: "info" });
+    expect(decide(s, alert(), NOW, 300).kind).toBe("notify");
+  });
+
   it("cancels a held re-fire when the recovery arrives", () => {
     const s = state({ last_status: "resolved", pending_json: "{}" });
     expect(decide(s, alert({ status: "resolved" }), NOW, 300)).toMatchObject({

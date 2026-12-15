@@ -44,6 +44,14 @@ describe("telegram", () => {
     expect(text).toContain("Warning");
   });
 
+  it("stays under the 4096 character limit for long messages", () => {
+    const text = buildTelegramText({
+      alert: alert({ message: ".".repeat(10_000), title: "t".repeat(256) }),
+      suppressedCount: 0,
+    });
+    expect(text.length).toBeLessThan(4096);
+  });
+
   it("validates the bot token", () => {
     expect(() => telegram.parseConfig({ botToken: "bad", chatId: "1" })).toThrow();
     expect(telegram.parseConfig({ botToken: "123:abc_DEF", chatId: -100 })).toMatchObject({

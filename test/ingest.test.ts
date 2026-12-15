@@ -130,6 +130,42 @@ describe("POST /ingest/:sourceSlug", () => {
     expect(fetchSpy).not.toHaveBeenCalled();
   });
 
+  it("accepts multipart form bodies with a data field", async () => {
+    const form = new FormData();
+    form.set("data", JSON.stringify(kumaDown));
+    const ctx = createExecutionContext();
+    const res = await app.fetch(
+      new Request("https://flarehook.test/ingest/kuma", {
+        method: "POST",
+        headers: { authorization: `Bearer ${TOKEN}` },
+        body: form,
+      }),
+      env,
+      ctx,
+    );
+    await waitOnExecutionContext(ctx);
+    expect(res.status).toBe(202);
+  });
+
+  it("does not treat alerts dropped by quiet hours as delivered", async () => {
+    const hh = (offset: number) =>
+      `${String((new Date().getUTCHours() + offset + 24) % 24).padStart(2, "0")}:00`;
+    await env.DB.prepare(
+      `UPDATE routing_rules SET quiet_hours_start = ?, quiet_hours_end = ?,
+         quiet_hours_action = 'drop', quiet_hours_allow_critical = 0`,
+    )
+      .bind(hh(-1), hh(2))
+      .run();
+    invalidateConfig();
+    expect(await (await post(kumaDown, { token: TOKEN })).json()).toMatchObject({
+      action: "dropped",
+    });
+    expect(await (await post(kumaUp, { token: TOKEN })).json()).toMatchObject({
+      action: "deduplicated",
+    });
+    expect(await env.DB.prepare("SELECT COUNT(*) AS n FROM alert_state").first("n")).toBe(0);
+  });
+
   it("returns 400 for bodies that are not JSON", async () => {
     const ctx = createExecutionContext();
     const res = await app.fetch(
