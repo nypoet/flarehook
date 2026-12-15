@@ -88,6 +88,7 @@ export const adminAuth = createMiddleware<{ Bindings: Env; Variables: AdminVaria
     }
 
     let user: AdminUser | undefined;
+    let accessTokenPresent = false;
     try {
       if (authMode(c.env) === "oidc") {
         const secret = c.env.SESSION_SECRET ?? "";
@@ -98,7 +99,9 @@ export const adminAuth = createMiddleware<{ Bindings: Env; Variables: AdminVaria
         );
         if (claims?.email) user = { email: claims.email, name: claims.name, via: "oidc" };
       } else {
-        user = await verifyAccess(c.req.raw, c.env, getCookie(c, "CF_Authorization"));
+        const cookie = getCookie(c, "CF_Authorization");
+        accessTokenPresent = Boolean(c.req.header("cf-access-jwt-assertion") ?? cookie);
+        user = await verifyAccess(c.req.raw, c.env, cookie);
       }
     } catch (err) {
       console.error("admin auth misconfigured:", err instanceof Error ? err.message : err);
@@ -109,6 +112,7 @@ export const adminAuth = createMiddleware<{ Bindings: Env; Variables: AdminVaria
       return c.json(
         {
           error: "unauthorized",
+          message: unauthorizedMessage(authMode(c.env), accessTokenPresent),
           login: authMode(c.env) === "oidc" ? "/auth/login" : undefined,
         },
         401,
@@ -118,3 +122,10 @@ export const adminAuth = createMiddleware<{ Bindings: Env; Variables: AdminVaria
     return next();
   },
 );
+
+function unauthorizedMessage(mode: "access" | "oidc", accessTokenPresent: boolean): string {
+  if (mode === "oidc") return "Sign in to continue.";
+  return accessTokenPresent
+    ? "The Cloudflare Access token was rejected. Check that ACCESS_TEAM_DOMAIN and ACCESS_AUD match the Access application."
+    : "No Cloudflare Access token reached Flarehook. Check that an Access application covers this hostname.";
+}

@@ -61,8 +61,13 @@ describe("Cloudflare Access mode", () => {
       headers: { cookie: `CF_Authorization=${wrongAud}` },
     });
     expect(denied.status).toBe(401);
+    expect(await denied.json()).toMatchObject({ message: expect.stringContaining("rejected") });
 
-    expect((await call(accessEnv, "/api/admin/me")).status).toBe(401);
+    const missing = await call(accessEnv, "/api/admin/me");
+    expect(missing.status).toBe(401);
+    expect(await missing.json()).toMatchObject({
+      message: expect.stringContaining("No Cloudflare Access token"),
+    });
   });
 
   it("does not expose OIDC routes", async () => {

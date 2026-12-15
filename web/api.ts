@@ -96,11 +96,17 @@ export async function api<T>(method: string, path: string, body?: unknown): Prom
     body: body === undefined ? undefined : JSON.stringify(body),
   });
   if (res.status === 204) return undefined as T;
-  const data = (await res.json().catch(() => ({}))) as { error?: string; login?: string };
+  const data = (await res.json().catch(() => ({}))) as {
+    error?: string;
+    message?: string;
+    login?: string;
+  };
   if (res.status === 401 && data.login) {
     window.location.assign(data.login);
     throw new ApiError("Redirecting to sign in", 401);
   }
-  if (!res.ok) throw new ApiError(data.error ?? `Request failed (${res.status})`, res.status);
+  if (!res.ok) {
+    throw new ApiError(data.message ?? data.error ?? `Request failed (${res.status})`, res.status);
+  }
   return data as T;
 }
