@@ -85,6 +85,10 @@ describe("decide", () => {
     const s = state({ last_severity: "critical" });
     expect(effectiveSeverity(alert({ status: "resolved", severity: "info" }), s)).toBe("critical");
     expect(effectiveSeverity(alert({ severity: "info" }), s)).toBe("info");
+    const warning = state({ last_severity: "warning" });
+    expect(effectiveSeverity(alert({ status: "resolved", severity: "critical" }), warning)).toBe(
+      "warning",
+    );
   });
 });
 

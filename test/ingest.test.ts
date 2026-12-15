@@ -166,6 +166,26 @@ describe("POST /ingest/:sourceSlug", () => {
     expect(await env.DB.prepare("SELECT COUNT(*) AS n FROM alert_state").first("n")).toBe(0);
   });
 
+  it("queues the recovery of a queued warning instead of sending it", async () => {
+    const hh = (offset: number) =>
+      `${String((new Date().getUTCHours() + offset + 24) % 24).padStart(2, "0")}:00`;
+    await env.DB.prepare(
+      `UPDATE routing_rules SET quiet_hours_start = ?, quiet_hours_end = ?,
+         quiet_hours_action = 'digest', quiet_hours_allow_critical = 1`,
+    )
+      .bind(hh(-1), hh(2))
+      .run();
+    invalidateConfig();
+    const pending = { ...kumaDown, heartbeat: { ...kumaDown.heartbeat, status: 2 } };
+    expect(await (await post(pending, { token: TOKEN })).json()).toMatchObject({
+      action: "queued_digest",
+    });
+    expect(await (await post(kumaUp, { token: TOKEN })).json()).toMatchObject({
+      action: "queued_digest",
+    });
+    expect(fetchSpy).not.toHaveBeenCalled();
+  });
+
   it("returns 400 for bodies that are not JSON", async () => {
     const ctx = createExecutionContext();
     const res = await app.fetch(

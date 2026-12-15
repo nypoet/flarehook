@@ -85,11 +85,14 @@ export function decide(
   }
 }
 
-/** Severity used for routing. Recoveries inherit the severity of the incident. */
+/**
+ * Severity used for routing. A recovery takes the severity of the incident it
+ * resolves, so it follows the same routes and quiet-hour handling. The
+ * adapter's own severity for a recovery is only used when no incident is known.
+ */
 export function effectiveSeverity(alert: UnifiedAlert, state: AlertStateRow | null): Severity {
   if (alert.status !== "resolved" || !state) return alert.severity;
-  const last = state.last_severity as Severity;
-  return SEVERITY_RANK[last] > SEVERITY_RANK[alert.severity] ? last : alert.severity;
+  return state.last_severity as Severity;
 }
 
 export function stateNotifiedStatement(
