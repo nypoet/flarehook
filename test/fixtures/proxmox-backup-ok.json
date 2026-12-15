@@ -1,0 +1,11 @@
+{
+  "title": "vzdump backup status (pve1.lan): backup successful",
+  "message": "Details\n=======\nVMID    Name           Status    Time     Size\n101     home-assistant ok        1m 12s   6.21 GiB\n\nTotal running time: 1m 12s",
+  "severity": "info",
+  "timestamp": 1765764006,
+  "fields": {
+    "hostname": "pve1",
+    "job-id": "backup-7f3a9c21-4e1b",
+    "type": "vzdump"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "title": "vzdump backup status (pve1.lan): backup failed",
+  "message": "Details\n=======\nVMID    Name           Status    Time     Size\n101     home-assistant err       3s       0 B\n\nTotal running time: 3s\n\nLogs\n====\nvzdump 101 --storage pbs --mode snapshot --notes-template '{{guestname}}'\n101: 2026-12-14 02:00:03 INFO: Starting Backup of VM 101 (qemu)\n101: 2026-12-14 02:00:06 ERROR: Backup of VM 101 failed - storage 'pbs' is not online",
+  "severity": "error",
+  "timestamp": 1765677606,
+  "fields": {
+    "hostname": "pve1",
+    "job-id": "backup-7f3a9c21-4e1b",
+    "type": "vzdump"
+  }
+}

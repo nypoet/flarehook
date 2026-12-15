@@ -1,0 +1,18 @@
+{
+  "alarm": {
+    "name": "Front porch person",
+    "sources": [{ "device": "F4E2C6A1B2C3", "type": "include" }],
+    "conditions": [{ "condition": { "type": "is", "source": "person" } }],
+    "triggers": [
+      {
+        "key": "person",
+        "device": "F4E2C6A1B2C3",
+        "eventId": "675d1f0a01e3c203e4002a1b",
+        "timestamp": 1765679912345
+      }
+    ],
+    "eventPath": "/protect/events/event/675d1f0a01e3c203e4002a1b",
+    "eventLocalLink": "https://192.168.1.1/protect/events/event/675d1f0a01e3c203e4002a1b"
+  },
+  "timestamp": 1765679912877
+}

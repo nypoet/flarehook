@@ -1,0 +1,46 @@
+{
+  "series": {
+    "id": 42,
+    "title": "Severance",
+    "titleSlug": "severance",
+    "path": "/tv/Severance",
+    "tvdbId": 371980,
+    "tvMazeId": 44933,
+    "imdbId": "tt11280740",
+    "type": "standard",
+    "year": 2022
+  },
+  "episodes": [
+    {
+      "id": 3121,
+      "episodeNumber": 4,
+      "seasonNumber": 2,
+      "title": "Woe's Hollow",
+      "airDate": "2025-02-07",
+      "airDateUtc": "2025-02-07T02:00:00Z",
+      "seriesId": 42
+    }
+  ],
+  "episodeFile": {
+    "id": 8810,
+    "relativePath": "Season 02/Severance - S02E04 - Woe's Hollow WEBDL-2160p.mkv",
+    "path": "/tv/Severance/Season 02/Severance - S02E04 - Woe's Hollow WEBDL-2160p.mkv",
+    "quality": "WEBDL-2160p",
+    "qualityVersion": 1,
+    "size": 6012345678
+  },
+  "isUpgrade": false,
+  "downloadClient": "qBittorrent",
+  "downloadClientType": "qBittorrent",
+  "downloadId": "A1B2C3D4E5F60718293A4B5C6D7E8F9012345678",
+  "release": {
+    "quality": "WEBDL-2160p",
+    "qualityVersion": 1,
+    "releaseTitle": "Severance.S02E04.2160p.ATVP.WEB-DL.DDP5.1.DV.H.265",
+    "indexer": "Example Indexer",
+    "size": 6012345678
+  },
+  "eventType": "Download",
+  "instanceName": "Sonarr",
+  "applicationUrl": ""
+}

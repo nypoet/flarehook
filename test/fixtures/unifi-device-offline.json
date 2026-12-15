@@ -1,0 +1,15 @@
+{
+  "alarm": {
+    "name": "Garage AP offline",
+    "sources": [{ "device": "74ACB9D4E5F6", "type": "include" }],
+    "triggers": [
+      {
+        "key": "device_offline",
+        "device": "74ACB9D4E5F6",
+        "deviceName": "U6-Lite Garage",
+        "timestamp": 1765680000000
+      }
+    ]
+  },
+  "timestamp": 1765680000412
+}

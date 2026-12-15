@@ -1,0 +1,7 @@
+{
+  "title": "New software packages available (pve1.lan)",
+  "message": "The following updates are available:\n\nPackage Name      Installed Version   Available Version\npve-manager       8.3.2               8.3.5\nproxmox-kernel-6.8  6.8.12-5          6.8.12-8",
+  "severity": "info",
+  "timestamp": 1765699200,
+  "fields": { "hostname": "pve1", "type": "package-updates" }
+}

@@ -1,0 +1,33 @@
+{
+  "movie": {
+    "id": 118,
+    "title": "Dune: Part Two",
+    "year": 2024,
+    "releaseDate": "2024-05-14",
+    "folderPath": "/movies/Dune Part Two (2024)",
+    "tmdbId": 693134,
+    "imdbId": "tt15239678"
+  },
+  "remoteMovie": {
+    "tmdbId": 693134,
+    "imdbId": "tt15239678",
+    "title": "Dune Part Two",
+    "year": 2024
+  },
+  "release": {
+    "quality": "Bluray-1080p",
+    "qualityVersion": 1,
+    "releaseGroup": "EXAMPLE",
+    "releaseTitle": "Dune.Part.Two.2024.1080p.BluRay.x264-EXAMPLE",
+    "indexer": "Example Indexer",
+    "size": 14012345678,
+    "customFormatScore": 0,
+    "customFormats": []
+  },
+  "downloadClient": "SABnzbd",
+  "downloadClientType": "SABnzbd",
+  "downloadId": "SABnzbd_nzo_abc123",
+  "eventType": "Grab",
+  "instanceName": "Radarr",
+  "applicationUrl": ""
+}
