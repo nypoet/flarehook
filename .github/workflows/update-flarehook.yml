@@ -40,6 +40,8 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 22
+          # The update needs only Node and git, not the project's pnpm.
+          package-manager-cache: false
       - name: Fetch Flarehook releases
         env:
           UPSTREAM_REPO: ${{ vars.FLAREHOOK_UPSTREAM_REPO || 'nypoet/flarehook' }}
