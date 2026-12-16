@@ -27,6 +27,13 @@ const rateLimit = createMiddleware<{ Bindings: Env }>(async (c, next) => {
   await next();
 });
 
+/**
+ * Answers the dashboard's reachability check. The dashboard calls it without
+ * cookies, like an outside service; if Cloudflare Access redirects it, webhooks
+ * are being blocked. It reveals nothing and needs no token.
+ */
+ingest.get("/check", (c) => c.body(null, 204));
+
 ingest.post("/:sourceSlug", rateLimit, ingestAuth, async (c) => {
   const source = c.get("source");
   const adapter = getAdapter(source.adapter_type);

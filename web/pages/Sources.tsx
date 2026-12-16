@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { api, type Source, type TokenResult } from "../api";
+import { IngestBlockedBanner } from "../components/IngestCheck";
 import {
   Badge,
   Button,
@@ -102,6 +103,7 @@ export function SourcesPage() {
           </Button>
         }
       />
+      <IngestBlockedBanner />
       <ErrorBanner error={error ?? actionError} />
       {data && data.items.length === 0 && (
         <Empty>No sources yet. Add one to get a webhook URL for your service.</Empty>

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api, type LogEntry, type Source } from "../api";
+import { IngestBlockedBanner } from "../components/IngestCheck";
 import {
   Badge,
   Button,
@@ -139,6 +140,7 @@ export function LogsPage() {
           ))}
         </Select>
       </div>
+      <IngestBlockedBanner />
       <ErrorBanner error={error} />
       {!loaded ? null : items.length === 0 ? (
         <Empty>

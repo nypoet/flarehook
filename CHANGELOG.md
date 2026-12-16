@@ -6,6 +6,13 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- The Sources and Alert log pages warn when Cloudflare Access blocks
+  webhooks. Services then report success while nothing reaches Flarehook,
+  because Access redirects them to its sign-in page. The dashboard checks this
+  with a request to the new `GET /ingest/check` endpoint, which returns `204`.
+
 ## [1.1.0] - 2026-12-16
 
 ### Added
