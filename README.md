@@ -4,14 +4,41 @@ Homelab alert router and notification gateway that runs on Cloudflare Workers.
 
 Flarehook receives webhooks from the services in your homelab, turns them into
 one common alert format, drops repeats, and sends what is left to Discord,
-Telegram, ntfy, Pushover, Slack or email. It runs entirely on the Cloudflare
-Workers free tier, using D1 for state.
+Telegram, Signal, ntfy, Pushover, Slack or email. It runs entirely on the
+Cloudflare Workers free tier, using D1 for state.
 
 [![CI](https://github.com/nypoet/flarehook/actions/workflows/ci.yml/badge.svg)](https://github.com/nypoet/flarehook/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/nypoet/flarehook)](https://github.com/nypoet/flarehook/releases)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 
 ![The alert log in the Flarehook dashboard](docs/images/alert-log.png)
+
+## Why Flarehook
+
+Most webhook routers and notification relays are services you host yourself,
+or general-purpose tools that pass a payload from one URL to another.
+Flarehook takes a narrower approach, aimed at homelab monitoring:
+
+- **It does not go down with your homelab.** Flarehook runs on Cloudflare's
+  network, not on your hardware. A failed host, a full disk or a broken
+  reverse proxy does not stop alerts from the services that are still
+  running, and an off-site monitor can still tell you when the whole lab is
+  offline.
+- **Nothing to host or expose.** There is no server, container or database to
+  maintain, and no port to open. Your services make outgoing HTTPS requests,
+  and the dashboard sits behind Cloudflare Access or your own identity
+  provider.
+- **It understands alerts, not just payloads.** Adapters turn each service's
+  format into one alert model with a status, a severity and a stable
+  fingerprint. That is what makes deduplication, recoveries that report how
+  many repeats were held back, flap damping, quiet hours and digests work the
+  same way for every source.
+- **It costs nothing to run.** A typical homelab stays well within the free
+  Workers and D1 plans, and the daily cleanup keeps the database small.
+
+It is not a good fit if your services cannot reach the internet, if you need
+everything to stay on your own network, or if you route a high volume of
+events that would exceed the free plan.
 
 ## Features
 
@@ -26,8 +53,8 @@ Workers free tier, using D1 for state.
   quiet window ends. Critical alerts can be allowed through.
 - **Reliable delivery**: failed deliveries are retried with backoff when the
   destination may recover, such as on timeouts, rate limits and server errors.
-- **Destinations**: Discord, Telegram, ntfy, Pushover, Slack and Cloudflare
-  Email Routing. Credentials are encrypted at rest with AES-GCM.
+- **Destinations**: Discord, Telegram, Signal, ntfy, Pushover, Slack and
+  Cloudflare Email Routing. Credentials are encrypted at rest with AES-GCM.
 - **Dashboard** for managing sources, destinations and rules, with a live
   alert log. Sign in through Cloudflare Access or any OpenID Connect provider
   (Authentik, Authelia, Keycloak, Pocket ID, Google and others).
