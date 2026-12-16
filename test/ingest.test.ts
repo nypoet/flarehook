@@ -186,6 +186,31 @@ describe("POST /ingest/:sourceSlug", () => {
     expect(fetchSpy).not.toHaveBeenCalled();
   });
 
+  it("rejects requests over the rate limit before checking the token", async () => {
+    const keys: string[] = [];
+    const limited = {
+      ...env,
+      INGEST_LIMITER: {
+        limit: async ({ key }: { key: string }) => {
+          keys.push(key);
+          return { success: false };
+        },
+      },
+    };
+    const res = await app.fetch(
+      new Request("https://flarehook.test/ingest/kuma", {
+        method: "POST",
+        headers: { "content-type": "application/json", "cf-connecting-ip": "203.0.113.7" },
+        body: JSON.stringify(kumaDown),
+      }),
+      limited,
+      createExecutionContext(),
+    );
+    expect(res.status).toBe(429);
+    expect(keys).toEqual(["kuma:203.0.113.7"]);
+    expect(await logs()).toEqual([]);
+  });
+
   it("returns 400 for bodies that are not JSON", async () => {
     const ctx = createExecutionContext();
     const res = await app.fetch(

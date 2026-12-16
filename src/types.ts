@@ -32,6 +32,8 @@ export interface Notification {
 export interface Env {
   DB: D1Database;
   EMAIL?: SendEmail;
+  /** Optional Workers rate limiting binding for the ingest endpoint. */
+  INGEST_LIMITER?: RateLimit;
   ASSETS?: Fetcher;
   CHANNEL_SECRET_KEY: string;
   EMAIL_FROM?: string;

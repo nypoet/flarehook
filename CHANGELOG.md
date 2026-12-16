@@ -17,6 +17,9 @@ All notable changes to this project are documented here. The format follows
 - A daily cleanup at 04:00 UTC removes alert logs older than the retention
   setting, stale alert state and abandoned queue rows.
 - Pushover sounds per severity can be set in the dashboard.
+- Ingest requests are rate limited per source and client address (120 per
+  minute in each Cloudflare location) with the Workers rate limiting binding.
+  Requests over the limit get `429 Too Many Requests`.
 
 ### Fixed
 

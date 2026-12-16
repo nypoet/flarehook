@@ -1,4 +1,5 @@
 import { Hono } from "hono";
+import { createMiddleware } from "hono/factory";
 import { getAdapter } from "../adapters";
 import { processAlert } from "../engine/pipeline";
 import { type IngestVariables, ingestAuth } from "../middleware/ingestAuth";
@@ -8,7 +9,25 @@ export const MAX_BODY_BYTES = 256 * 1024;
 
 export const ingest = new Hono<{ Bindings: Env; Variables: IngestVariables }>();
 
-ingest.post("/:sourceSlug", ingestAuth, async (c) => {
+/**
+ * Limits requests per source and client address, before the token check, so
+ * a flood of bad requests is turned away cheaply. Keying on the address as
+ * well keeps someone else's flood from blocking a real sender. Skipped when
+ * the INGEST_LIMITER binding is not configured.
+ */
+const rateLimit = createMiddleware<{ Bindings: Env }>(async (c, next) => {
+  const limiter = c.env.INGEST_LIMITER;
+  if (limiter) {
+    const ip = c.req.header("cf-connecting-ip") ?? "unknown";
+    const { success } = await limiter.limit({ key: `${c.req.param("sourceSlug")}:${ip}` });
+    if (!success) {
+      return c.json({ error: "rate limit exceeded" }, 429, { "retry-after": "60" });
+    }
+  }
+  await next();
+});
+
+ingest.post("/:sourceSlug", rateLimit, ingestAuth, async (c) => {
   const source = c.get("source");
   const adapter = getAdapter(source.adapter_type);
   if (!adapter) return c.json({ error: "source has an unknown adapter type" }, 500);
