@@ -6,6 +6,12 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- Deleting a source discards the alerts it has queued for a quiet-hours digest
+  or held back by flap damping, along with its deduplication state. Before,
+  they were still delivered after the source was gone.
+
 ## [0.3.0] - 2026-12-16
 
 ### Added

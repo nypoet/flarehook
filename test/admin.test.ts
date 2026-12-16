@@ -114,6 +114,48 @@ describe("sources", () => {
     const dup = await call("POST", "/api/admin/sources", { name: "Dup", adapter_type: "generic" });
     expect(dup.status).toBe(409);
   });
+
+  it("discards queued and held alerts when a source is deleted", async () => {
+    const make = async (name: string) =>
+      (
+        (await (
+          await call("POST", "/api/admin/sources", { name, adapter_type: "generic" })
+        ).json()) as {
+          source: { id: number; slug: string };
+        }
+      ).source;
+    const gone = await make("Gone");
+    const kept = await make("Kept");
+    const now = Date.now();
+    const state = (hash: string, slug: string) =>
+      env.DB.prepare(
+        `INSERT INTO alert_state (fingerprint_hash, fingerprint, source_slug, last_status,
+           last_severity, last_notified_at, suppressed_count, pending_json, pending_due_at, updated_at)
+         VALUES (?, ?, ?, 'resolved', 'critical', ?, 1, '{}', ?, ?)`,
+      ).bind(hash, hash, slug, now, now + 60_000, now);
+    const queued = (slug: string) =>
+      env.DB.prepare(
+        "INSERT INTO digest_queue (rule_id, destination_id, alert_json, created_at) VALUES (1, 1, ?, ?)",
+      ).bind(JSON.stringify({ sourceInstance: slug, title: "t" }), now);
+    await env.DB.batch([
+      state("a", gone.slug),
+      state("b", kept.slug),
+      queued(gone.slug),
+      queued(kept.slug),
+    ]);
+
+    expect((await call("DELETE", `/api/admin/sources/${gone.id}`)).status).toBe(204);
+    expect((await call("DELETE", `/api/admin/sources/${gone.id}`)).status).toBe(404);
+
+    const slugs = await env.DB.prepare("SELECT source_slug FROM alert_state").all<{
+      source_slug: string;
+    }>();
+    expect(slugs.results.map((r) => r.source_slug)).toEqual([kept.slug]);
+    const digest = await env.DB.prepare("SELECT alert_json FROM digest_queue").all<{
+      alert_json: string;
+    }>();
+    expect(digest.results.map((r) => JSON.parse(r.alert_json).sourceInstance)).toEqual([kept.slug]);
+  });
 });
 
 describe("destinations", () => {

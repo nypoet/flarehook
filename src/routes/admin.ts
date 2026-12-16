@@ -206,9 +206,21 @@ admin.post("/sources/:id/token", async (c) => {
 
 admin.delete("/sources/:id", async (c) => {
   const id = idParam(c.req.param("id"));
-  const res = await c.env.DB.prepare("DELETE FROM sources WHERE id = ?").bind(id).run();
+  const source = await c.env.DB.prepare("SELECT slug FROM sources WHERE id = ?")
+    .bind(id)
+    .first<{ slug: string }>();
+  if (!source) return c.json({ error: "not found" }, 404);
+  // Alerts the source queued for a digest or held back as flapping are
+  // discarded with it, along with its deduplication state.
+  await c.env.DB.batch([
+    c.env.DB.prepare("DELETE FROM sources WHERE id = ?").bind(id),
+    c.env.DB.prepare(
+      "DELETE FROM digest_queue WHERE json_extract(alert_json, '$.sourceInstance') = ?",
+    ).bind(source.slug),
+    c.env.DB.prepare("DELETE FROM alert_state WHERE source_slug = ?").bind(source.slug),
+  ]);
   invalidateConfig();
-  return res.meta.changes ? c.body(null, 204) : c.json({ error: "not found" }, 404);
+  return c.body(null, 204);
 });
 
 // --- Destinations ------------------------------------------------------------

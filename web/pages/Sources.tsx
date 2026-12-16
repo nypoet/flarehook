@@ -68,7 +68,12 @@ export function SourcesPage() {
   };
 
   const remove = async (s: Source) => {
-    if (!confirm(`Delete "${s.name}"? Webhooks sent to it will be rejected.`)) return;
+    if (
+      !confirm(
+        `Delete "${s.name}"? Webhooks sent to it will be rejected, and alerts it has waiting for a digest or held back as flapping are discarded.`,
+      )
+    )
+      return;
     try {
       await api("DELETE", `/sources/${s.id}`);
       await reload();
