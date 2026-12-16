@@ -7,6 +7,9 @@
 # every day, add a repository variable FLAREHOOK_AUTO_UPDATE with the value
 # true (Settings > Secrets and variables > Actions > Variables).
 #
+# To follow a fork instead of nypoet/flarehook, set the repository variable
+# FLAREHOOK_UPSTREAM_REPO to its owner/name.
+#
 # Local changes to files other than wrangler.jsonc's names and the workflows
 # are replaced by the release.
 name: Update Flarehook
@@ -38,8 +41,10 @@ jobs:
         with:
           node-version: 22
       - name: Fetch Flarehook releases
+        env:
+          UPSTREAM_REPO: ${{ vars.FLAREHOOK_UPSTREAM_REPO || 'nypoet/flarehook' }}
         run: |
-          git remote add upstream https://github.com/nypoet/flarehook.git
+          git remote add upstream "https://github.com/$UPSTREAM_REPO.git"
           git fetch --quiet --tags upstream
       - name: Update to the latest release
         run: |
