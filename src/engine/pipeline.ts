@@ -1,4 +1,4 @@
-import type { ActionTaken, Env, SourceRow, UnifiedAlert } from "../types";
+import type { ActionTaken, Env, Notification, SourceRow, UnifiedAlert } from "../types";
 import { getConfig } from "./config";
 import {
   decide,
@@ -9,7 +9,8 @@ import {
   stateSuppressedStatement,
 } from "./deduplicate";
 import { type DeliveryResult, deliverAll, loadDestinations } from "./deliver";
-import { route } from "./router";
+import { isRetryable, scheduleRetries } from "./retry";
+import { type RouteResult, route } from "./router";
 
 export interface PipelineResult {
   action: ActionTaken;
@@ -49,6 +50,31 @@ export async function processAlert(
     return { action: "deduplicated", fingerprint: alert.fingerprint };
   }
 
+  return dispatch(env, alert, hash, routing, decision.suppressedCount, now, raw);
+}
+
+/**
+ * Delivers an alert that passed deduplication: records the new state, queues
+ * digest entries, and sends to the destinations routing selected. Used for
+ * live alerts and for held flap alerts released by the scheduler.
+ */
+export async function dispatch(
+  env: Env,
+  alert: UnifiedAlert,
+  hash: string,
+  routing: RouteResult,
+  suppressedCount: number,
+  now: number,
+  raw: string | null = null,
+): Promise<PipelineResult> {
+  const log = (action: ActionTaken, destinations: unknown[] = []) =>
+    logStatement(env, alert, action, destinations, raw, now);
+
+  if (routing.matched.length === 0) {
+    await log("no_route").run();
+    return { action: "no_route", fingerprint: alert.fingerprint };
+  }
+
   // A notification dropped by quiet hours was never seen, so it does not
   // update the state; its recovery is then not sent on its own either.
   const handled = routing.deliver.length > 0 || routing.digest.size > 0;
@@ -75,13 +101,14 @@ export async function processAlert(
   // Record the delivery before sending so concurrent duplicates are suppressed.
   await env.DB.batch(statements);
 
-  const notification = { alert, suppressedCount: decision.suppressedCount };
+  const notification: Notification = { alert: { ...stored, raw: null }, suppressedCount };
   const background = (async () => {
     const rows = await loadDestinations(env, routing.deliver);
     const results = await deliverAll(env, rows, notification);
-    const summary: unknown[] = results.map(summarize);
+    const summary: unknown[] = results.map((r) => summarize(r, isRetryable(r)));
     for (const id of routing.digest.keys()) summary.push({ id, queued: true });
-    await log(outcome(results), summary).run();
+    const entry = await log(outcome(results), summary).first<{ id: number }>();
+    await scheduleRetries(env, entry?.id ?? null, results, notification, now);
   })().catch((err) => {
     console.error("delivery failed", err);
   });
@@ -89,20 +116,21 @@ export async function processAlert(
   return { action: "sent", fingerprint: alert.fingerprint, background };
 }
 
-function outcome(results: DeliveryResult[]): ActionTaken {
+export function outcome(results: DeliveryResult[]): ActionTaken {
   if (results.length === 0) return "failed";
   const ok = results.filter((r) => r.ok).length;
   if (ok === results.length) return "sent";
   return ok === 0 ? "failed" : "partial";
 }
 
-function summarize(r: DeliveryResult) {
-  return r.ok
-    ? { id: r.id, name: r.name, type: r.type, ok: true }
+export function summarize(r: DeliveryResult, retrying = false) {
+  if (r.ok) return { id: r.id, name: r.name, type: r.type, ok: true };
+  return retrying
+    ? { id: r.id, name: r.name, type: r.type, ok: false, error: r.error, retrying: true }
     : { id: r.id, name: r.name, type: r.type, ok: false, error: r.error };
 }
 
-function logStatement(
+export function logStatement(
   env: Env,
   alert: UnifiedAlert,
   action: ActionTaken,
@@ -114,7 +142,8 @@ function logStatement(
     `INSERT INTO alert_logs
        (fingerprint, source_slug, status, severity, title, message, action_taken,
         destinations_notified_json, raw_json, created_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+     RETURNING id`,
   ).bind(
     alert.fingerprint,
     alert.sourceInstance,

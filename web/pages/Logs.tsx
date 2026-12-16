@@ -198,10 +198,13 @@ function LogDetail({ log }: { log: LogEntry }) {
         <ul className="space-y-1 text-xs">
           {log.destinations.map((d) => (
             <li key={d.id}>
-              <Badge color={d.queued ? "blue" : d.ok ? "green" : "red"}>
-                {d.queued ? "queued" : d.ok ? "delivered" : "failed"}
+              <Badge color={d.queued ? "blue" : d.ok ? "green" : d.retrying ? "amber" : "red"}>
+                {d.queued ? "queued" : d.ok ? "delivered" : d.retrying ? "retrying" : "failed"}
               </Badge>{" "}
               {d.name ?? `Destination ${d.id}`}
+              {d.attempts && d.attempts > 1 && (
+                <span className="text-zinc-500"> after {d.attempts} attempts</span>
+              )}
               {d.error && <span className="text-red-700 dark:text-red-300"> {d.error}</span>}
             </li>
           ))}

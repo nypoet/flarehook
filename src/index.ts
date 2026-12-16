@@ -1,4 +1,5 @@
 import { Hono } from "hono";
+import { runScheduled } from "./engine/scheduler";
 import { admin } from "./routes/admin";
 import { auth } from "./routes/auth";
 import { ingest } from "./routes/ingest";
@@ -19,6 +20,13 @@ app.onError((err, c) => {
 
 export default {
   fetch: app.fetch,
+  scheduled(controller, env, ctx) {
+    ctx.waitUntil(
+      runScheduled(env, controller.cron, controller.scheduledTime).catch((err) => {
+        console.error(`scheduled run (${controller.cron}) failed`, err);
+      }),
+    );
+  },
 } satisfies ExportedHandler<Env>;
 
 export { app };

@@ -18,6 +18,9 @@
     }
   ],
   "send_email": [{ "name": "EMAIL" }],
+  // Every 5 minutes: held flap alerts, quiet-hours digests and delivery
+  // retries. Daily at 04:00 UTC: cleanup of old logs and state.
+  "triggers": { "crons": ["*/5 * * * *", "0 4 * * *"] },
   // Instance settings (AUTH_MODE, ACCESS_TEAM_DOMAIN, ACCESS_AUD, OIDC_*, ALLOWED_*,
   // EMAIL_FROM) are set per deployment in the Cloudflare dashboard or with
   // `wrangler secret put`, not here, so deploys never overwrite them.

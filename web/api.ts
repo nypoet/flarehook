@@ -74,6 +74,8 @@ export interface LogEntry {
     ok?: boolean;
     error?: string;
     queued?: boolean;
+    retrying?: boolean;
+    attempts?: number;
   }[];
   has_raw: boolean;
   created_at: number;
