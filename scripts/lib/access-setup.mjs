@@ -194,7 +194,7 @@ export async function setupAccess({
   const others = (dashboard.policies ?? []).filter((p) => p.id !== ownerId);
   if (others.some((p) => p.decision === "bypass")) {
     warnings.push(
-      `The application for ${host} also has a Bypass policy, so anyone can reach the dashboard. Remove it under Zero Trust > Access controls > Applications.`,
+      `The application for ${host} also has a Bypass policy. Bypass skips the Access sign-in, so Flarehook gets no Access token and refuses everyone. Remove that policy from the application under Zero Trust > Access controls > Applications.`,
     );
   } else if (others.length > 0) {
     warnings.push(
