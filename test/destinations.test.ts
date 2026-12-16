@@ -4,7 +4,13 @@ import { buildEmailHtml, email } from "../src/destinations/email";
 import { buildNtfyPayload, ntfy } from "../src/destinations/ntfy";
 import { buildPushoverPayload, pushover } from "../src/destinations/pushover";
 import { buildSlackPayload } from "../src/destinations/slack";
-import { buildTelegramText, escapeMarkdownV2, telegram } from "../src/destinations/telegram";
+import {
+  buildTelegramText,
+  escapeMarkdownV2,
+  escapeWithin,
+  TELEGRAM_MAX_LENGTH,
+  telegram,
+} from "../src/destinations/telegram";
 import { decryptJson, encryptJson } from "../src/lib/crypto";
 import { alert } from "./helpers";
 
@@ -101,5 +107,37 @@ describe("config encryption", () => {
     expect(env.startsWith("v1.")).toBe(true);
     await expect(decryptJson(env, "key-one")).resolves.toEqual({ webhookUrl: "https://x" });
     await expect(decryptJson(env, "key-two")).rejects.toThrow();
+  });
+});
+
+describe("Telegram message length", () => {
+  it("keeps the whole message within the limit without splitting escapes", () => {
+    const long = "a.b_c\\".repeat(2000);
+    const build = (count: number) =>
+      buildTelegramText({
+        alert: alert({
+          title: long,
+          message: long,
+          tags: Object.fromEntries(
+            Array.from({ length: count }, (_, i) => [`tag_${i}`, "x".repeat(500)]),
+          ),
+          url: `https://example.com/${"p".repeat(1000)}`,
+        }),
+        suppressedCount: 3,
+      });
+    const some = build(5);
+    expect(some.length).toBeLessThanOrEqual(TELEGRAM_MAX_LENGTH);
+    expect(some).toContain("tag\\_4");
+    // Too many long tags are left out rather than exceeding the limit.
+    const many = build(15);
+    expect(many.length).toBeLessThanOrEqual(TELEGRAM_MAX_LENGTH);
+    expect(many).not.toContain("tag\\_0");
+
+    for (let max = 0; max < 12; max++) {
+      const out = escapeWithin("\\b.c", max);
+      expect(out.length).toBeLessThanOrEqual(max);
+      // Every backslash must escape a following character.
+      expect(/(^|[^\\])(\\\\)*\\$/.test(out.replace(/…$/, ""))).toBe(false);
+    }
   });
 });
