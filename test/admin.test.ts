@@ -251,6 +251,31 @@ describe("destinations", () => {
   });
 });
 
+describe("signal destination", () => {
+  it("stores a Signal destination and hides its secrets", async () => {
+    const res = await call("POST", "/api/admin/destinations", {
+      name: "Signal",
+      type: "signal",
+      config: {
+        serverUrl: "https://signal.example.com",
+        number: "+15551234567",
+        recipients: "+15557654321",
+        password: "pw",
+        accessClientId: "id.access",
+        accessClientSecret: "secret",
+      },
+    });
+    expect(res.status).toBe(201);
+    const { destination } = (await res.json()) as {
+      destination: { type: string; config: Record<string, unknown> };
+    };
+    expect(destination.type).toBe("signal");
+    expect(destination.config.password).toBe(MASK);
+    expect(destination.config.accessClientSecret).toBe(MASK);
+    expect(destination.config.recipients).toEqual(["+15557654321"]);
+  });
+});
+
 describe("rules and settings", () => {
   it("validates, updates and reorders rules", async () => {
     const bad = await call("POST", "/api/admin/rules", {

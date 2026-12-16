@@ -65,7 +65,7 @@ function flattenConfig(config: Record<string, unknown>): Record<string, unknown>
     if (value && typeof value === "object" && !Array.isArray(value)) {
       for (const [k, v] of Object.entries(value)) flat[`${key}.${k}`] = v;
     } else {
-      flat[key] = value;
+      flat[key] = Array.isArray(value) ? value.join(", ") : value;
     }
   }
   return flat;
@@ -161,6 +161,42 @@ const TYPES: Record<DestinationType, { label: string; fields: FieldDef[] }> = {
         help: "Must be a verified destination address in Cloudflare Email Routing.",
       },
       { key: "from", label: "Sender", help: "Optional. Defaults to the EMAIL_FROM variable." },
+    ],
+  },
+  signal: {
+    label: "Signal",
+    fields: [
+      {
+        key: "serverUrl",
+        label: "signal-cli-rest-api URL",
+        placeholder: "https://signal.example.com",
+        help: "Your signal-cli-rest-api server. It must be reachable from the internet, for example through a Cloudflare Tunnel.",
+      },
+      {
+        key: "number",
+        label: "Sender number",
+        placeholder: "+15551234567",
+        help: "The number registered or linked in signal-cli-rest-api.",
+      },
+      {
+        key: "recipients",
+        label: "Recipients",
+        placeholder: "+15557654321, group.abc123=",
+        help: "Phone numbers or group IDs, separated by commas.",
+      },
+      { key: "username", label: "Username", help: "Optional. For a server behind basic auth." },
+      { key: "password", label: "Password", kind: "secret", help: "Optional. For basic auth." },
+      {
+        key: "accessClientId",
+        label: "Access service token client ID",
+        help: "Optional. For a server behind Cloudflare Access.",
+      },
+      {
+        key: "accessClientSecret",
+        label: "Access service token client secret",
+        kind: "secret",
+        help: "Optional. Set together with the client ID.",
+      },
     ],
   },
 };

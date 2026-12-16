@@ -27,6 +27,7 @@ const SECRET_FIELDS: Record<DestinationType, string[]> = {
   pushover: ["appToken", "userKey"],
   slack: ["webhookUrl"],
   email: [],
+  signal: ["password", "accessClientSecret"],
 };
 
 class BadRequest extends Error {}

@@ -3,6 +3,7 @@ import { discord } from "./discord";
 import { email } from "./email";
 import { ntfy } from "./ntfy";
 import { pushover } from "./pushover";
+import { signal } from "./signal";
 import { slack } from "./slack";
 import { telegram } from "./telegram";
 
@@ -14,6 +15,7 @@ export const destinations: Record<DestinationType, DestinationDriver<any>> = {
   pushover,
   slack,
   email,
+  signal,
 };
 
 export function getDriver(type: string) {

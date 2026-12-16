@@ -13,6 +13,15 @@ All notable changes to this project are documented here. The format follows
   `FLAREHOOK_AUTO_UPDATE` repository variable is `true`, it replaces the
   copy's files with the latest release in one commit, keeps the Worker name,
   database settings and workflows, and pushes so Workers Builds redeploys.
+- Signal destination, through a self-hosted signal-cli-rest-api server. It
+  sends to phone numbers and groups, with optional basic auth or a Cloudflare
+  Access service token for servers behind Access.
+
+### Changed
+
+- Destination types are no longer limited by a database constraint, so new
+  destinations need no schema change. Migration `0002` rebuilds the
+  `destinations` table and keeps every row.
 
 ## [1.1.1] - 2026-12-16
 

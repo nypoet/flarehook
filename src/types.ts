@@ -84,7 +84,8 @@ export interface SourceRow {
   updated_at: number;
 }
 
-export type DestinationType = "discord" | "telegram" | "ntfy" | "pushover" | "slack" | "email";
+export type DestinationType =
+  "discord" | "telegram" | "ntfy" | "pushover" | "slack" | "email" | "signal";
 
 export interface DestinationRow {
   id: number;
