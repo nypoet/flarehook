@@ -48,6 +48,31 @@ describe("uptime-kuma", () => {
     expect(up.tags.ping).toBe("23 ms");
   });
 
+  it("ignores a stale URL on monitors that do not check one", () => {
+    const withMonitor = (monitor: Record<string, unknown>) =>
+      uptimeKuma.parse(
+        {
+          ...kumaDown,
+          monitor: { ...kumaDown.monitor, url: "http://10.0.0.5:9000/health", ...monitor },
+        },
+        ctx,
+      );
+
+    const dns = withMonitor({ type: "dns", hostname: "cloudflare.com" });
+    expect(dns.tags.target).toBe("cloudflare.com");
+    expect(dns.url).toBeUndefined();
+
+    const port = withMonitor({ type: "port", hostname: "10.0.0.7", port: 5432 });
+    expect(port.tags.target).toBe("10.0.0.7:5432");
+
+    const group = withMonitor({ type: "group" });
+    expect(group.tags.target).toBeUndefined();
+    expect(group.url).toBeUndefined();
+
+    const http = withMonitor({ type: "http", hostname: "ignored.example" });
+    expect(http.url).toBe("http://10.0.0.5:9000/health");
+  });
+
   it("treats the test notification as info", () => {
     const a = uptimeKuma.parse(kumaTest, ctx);
     expect(a.status).toBe("info");

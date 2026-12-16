@@ -27,6 +27,9 @@ All notable changes to this project are documented here. The format follows
   passes without a recovery. Before, they were never sent.
 - Telegram messages stay within Telegram's length limit even with long titles,
   tags or links.
+- Uptime Kuma alerts show the target that belongs to the monitor's type. DNS,
+  ping, port and group monitors no longer show a URL left over from an earlier
+  monitor type or from the monitor they were cloned from.
 
 ## [0.2.1] - 2026-12-16
 

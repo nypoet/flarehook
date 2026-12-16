@@ -7,6 +7,35 @@ const UP = 1;
 const PENDING = 2;
 const MAINTENANCE = 3;
 
+// Monitor types whose target is `monitor.url`.
+const URL_TYPES = new Set(["http", "keyword", "json-query", "real-browser"]);
+// Monitor types whose target is `monitor.hostname` with `monitor.port`.
+const HOST_PORT_TYPES = new Set(["port", "gamedig", "steam", "mqtt", "smtp"]);
+// Monitor types whose target is `monitor.hostname` alone.
+const HOST_TYPES = new Set(["ping", "dns", "tailscale-ping", "snmp", "radius"]);
+
+/**
+ * The address a monitor checks. Kuma keeps fields from a monitor's earlier
+ * type or from the monitor it was cloned from, so only the field that belongs
+ * to the monitor's type is used. Group and push monitors have no target.
+ */
+function monitorTarget(monitor: Record<string, unknown>): string | undefined {
+  const type = str(monitor.type);
+  const url = str(monitor.url);
+  const hostname = str(monitor.hostname);
+  if (type === undefined) {
+    return url && url !== "https://" ? url : hostname;
+  }
+  if (URL_TYPES.has(type)) return url && url !== "https://" ? url : undefined;
+  if (HOST_PORT_TYPES.has(type)) {
+    const port = str(monitor.port);
+    return hostname && port ? `${hostname}:${port}` : hostname;
+  }
+  if (HOST_TYPES.has(type)) return hostname;
+  if (type === "docker") return str(monitor.docker_container);
+  return undefined;
+}
+
 /**
  * Uptime Kuma "Webhook" notification type with the default JSON body:
  * `{ heartbeat, monitor, msg }`. Test notifications send null heartbeat
@@ -34,8 +63,7 @@ export const uptimeKuma: Adapter = {
     const name = str(monitor.name) ?? `Monitor ${monitorId}`;
     const detail = str(heartbeat.msg) ?? "";
     const code = Number(heartbeat.status);
-    const url = str(monitor.url);
-    const target = url && url !== "https://" ? url : (str(monitor.hostname) ?? undefined);
+    const target = monitorTarget(monitor);
 
     let status: "firing" | "resolved" | "info";
     let severity: "critical" | "warning" | "info";
