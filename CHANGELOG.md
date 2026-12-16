@@ -6,6 +6,25 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Scheduled runs every five minutes send quiet-hours digests once a rule's
+  quiet window ends, one message per rule and destination.
+- Failed deliveries that may succeed later (timeouts, rate limits, server
+  errors) are retried up to five attempts in total, 5, 10, 20 and 40 minutes
+  apart. The alert log shows deliveries that are still being retried and the
+  final result.
+- A daily cleanup at 04:00 UTC removes alert logs older than the retention
+  setting, stale alert state and abandoned queue rows.
+- Pushover sounds per severity can be set in the dashboard.
+
+### Fixed
+
+- Firing alerts held back by flap damping are now delivered once their cooldown
+  passes without a recovery. Before, they were never sent.
+- Telegram messages stay within Telegram's length limit even with long titles,
+  tags or links.
+
 ## [0.2.1] - 2026-12-16
 
 ### Fixed
