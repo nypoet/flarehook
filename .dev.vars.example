@@ -1,10 +1,14 @@
-# Copy to .dev.vars for local development. Never commit .dev.vars.
-# Generate keys with: openssl rand -base64 32
+# Secrets for a new deployment. The Deploy to Cloudflare button asks for each
+# uncommented line below. For local development, copy this file to .dev.vars
+# (never commit .dev.vars).
+#
+# Generate the key with: openssl rand -base64 32
 CHANNEL_SECRET_KEY=replace-me
 
-# Skips admin login for requests to localhost. Ignored on any other host.
-DEV_BYPASS_AUTH=true
+# Local development only: skips the admin sign-in for requests to localhost.
+# Ignored on any other host. Uncomment in .dev.vars.
+# DEV_BYPASS_AUTH=true
 
-# Only needed when testing OIDC login locally (AUTH_MODE=oidc).
+# Only needed with AUTH_MODE=oidc.
 # OIDC_CLIENT_SECRET=
 # SESSION_SECRET=

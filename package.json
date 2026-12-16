@@ -13,7 +13,7 @@
     "dev": "vite dev",
     "build": "vite build",
     "preview": "vite preview",
-    "deploy": "pnpm run build && wrangler deploy",
+    "deploy": "vite build && node scripts/deploy.mjs",
     "db:migrate:local": "wrangler d1 migrations apply DB --local",
     "db:migrate:remote": "wrangler d1 migrations apply DB --remote",
     "typecheck": "tsc --noEmit",
@@ -43,5 +43,12 @@
     "vite": "^8.4.3",
     "vitest": "^5.1.2",
     "wrangler": "^4.173.1"
+  },
+  "cloudflare": {
+    "bindings": {
+      "CHANNEL_SECRET_KEY": {
+        "description": "Encrypts destination credentials stored in D1. Generate one with `openssl rand -base64 32` and keep a copy: stored destinations cannot be decrypted without it."
+      }
+    }
   }
 }

@@ -36,10 +36,5 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm test
       - run: pnpm build
-      - name: Resolve D1 database
-        id: d1
-        run: node scripts/resolve-d1.mjs
-      - name: Apply migrations
-        run: pnpm exec wrangler d1 migrations apply DB --remote --config "${{ steps.d1.outputs.config }}"
       - name: Deploy
-        run: pnpm exec wrangler deploy --config "${{ steps.d1.outputs.config }}"
+        run: node scripts/deploy.mjs

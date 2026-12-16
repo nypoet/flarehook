@@ -58,27 +58,34 @@ pnpm install
 ### Run locally
 
 ```sh
-cp .dev.vars.example .dev.vars    # set CHANNEL_SECRET_KEY
+cp .dev.vars.example .dev.vars    # set CHANNEL_SECRET_KEY, uncomment DEV_BYPASS_AUTH
 pnpm db:migrate:local
 pnpm dev
 ```
 
 ### Deploy
 
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/nypoet/flarehook)
+
+The button copies the repository to your GitHub account, creates the D1
+database, asks for `CHANNEL_SECRET_KEY` and deploys with Workers Builds.
+
+To deploy from your machine instead:
+
 ```sh
 pnpm exec wrangler login
 pnpm run deploy
-pnpm exec wrangler d1 migrations apply DB --remote
 openssl rand -base64 32 | pnpm exec wrangler secret put CHANNEL_SECRET_KEY
 ```
 
-Then configure how you sign in to the dashboard: either put the hostname behind
-Cloudflare Access and set `ACCESS_TEAM_DOMAIN` and `ACCESS_AUD`, or set
-`AUTH_MODE` to `oidc` and configure your identity provider. The wiki covers
-both.
+`pnpm run deploy` builds the project, creates the D1 database if it does not
+exist, applies migrations and deploys.
 
-Wrangler creates the D1 database on the first deploy. Keep `CHANNEL_SECRET_KEY`
-somewhere safe: destination credentials cannot be decrypted without it.
+Either way, then configure how you sign in to the dashboard: put the hostname
+behind Cloudflare Access and set `ACCESS_TEAM_DOMAIN` and `ACCESS_AUD`, or set
+`AUTH_MODE` to `oidc` and configure your identity provider. The wiki covers
+both. Keep `CHANNEL_SECRET_KEY` somewhere safe: destination credentials cannot
+be decrypted without it.
 
 Detailed setup guides for each adapter and destination are in the
 [wiki](https://github.com/nypoet/flarehook/wiki).
