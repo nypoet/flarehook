@@ -75,3 +75,26 @@ describe("signal", () => {
     expect((err as DeliveryError).retryable).toBe(true);
   });
 });
+
+describe("delivery redirects", () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it("fails instead of following a redirect to a login page", async () => {
+    const fetchSpy = vi.spyOn(globalThis, "fetch").mockResolvedValue(
+      new Response(null, {
+        status: 302,
+        headers: { location: "https://team.cloudflareaccess.com/cdn-cgi/access/login?kid=x" },
+      }),
+    );
+    const err = await signal
+      .send({ alert: alert(), suppressedCount: 0 }, signal.parseConfig(base), {} as never)
+      .catch((e: unknown) => e);
+    const init = fetchSpy.mock.calls[0]?.[1] as RequestInit | undefined;
+    expect(init?.redirect).toBe("manual");
+    expect(err).toBeInstanceOf(DeliveryError);
+    expect((err as DeliveryError).message).toContain(
+      "redirected the request to https://team.cloudflareaccess.com/cdn-cgi/access/login.",
+    );
+    expect((err as DeliveryError).retryable).toBe(false);
+  });
+});

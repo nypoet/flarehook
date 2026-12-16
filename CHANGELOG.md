@@ -17,6 +17,12 @@ All notable changes to this project are documented here. The format follows
   sends to phone numbers and groups, with optional basic auth or a Cloudflare
   Access service token for servers behind Access.
 
+### Fixed
+
+- A destination that answers with a redirect, such as a login page in front
+  of a self-hosted service, is now reported as a failed delivery instead of
+  being followed and logged as sent.
+
 ### Changed
 
 - Destination types are no longer limited by a database constraint, so new

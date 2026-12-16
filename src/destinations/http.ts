@@ -14,12 +14,23 @@ export async function post(
       method: "POST",
       headers: { "content-type": "application/json", ...init.headers },
       body: init.body,
+      // A redirect usually means a login page (for example Cloudflare Access)
+      // answered instead of the service, so it is reported, not followed.
+      redirect: "manual",
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
   } catch (err) {
     throw new DeliveryError(
       `${service}: ${err instanceof Error ? err.message : "request failed"}`,
       true,
+    );
+  }
+  if (res.status >= 300 && res.status < 400) {
+    const location = res.headers.get("location");
+    const target = location ? ` to ${location.split("?")[0]}` : "";
+    throw new DeliveryError(
+      `${service} redirected the request${target}. This usually means a login page answered instead of the service; check the URL and credentials.`,
+      false,
     );
   }
   if (!res.ok) {
