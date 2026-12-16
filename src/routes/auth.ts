@@ -80,6 +80,34 @@ function cookieOptions(url: string, path: string, maxAge: number) {
   return { path, httpOnly: true, secure, sameSite: "Lax" as const, maxAge };
 }
 
+/** A sign-in failure whose message is safe to show to the user. */
+class SignInError extends Error {}
+
+function idTokenProblem(err: unknown): string {
+  const code = (err as { code?: unknown })?.code;
+  switch (code) {
+    case "ERR_JWKS_NO_MATCHING_KEY":
+    case "ERR_JOSE_ALG_NOT_ALLOWED":
+    case "ERR_JOSE_NOT_SUPPORTED":
+      return "it is not signed with a published asymmetric key (set a signing key on the provider)";
+    case "ERR_JWS_SIGNATURE_VERIFICATION_FAILED":
+      return "the signature is invalid";
+    case "ERR_JWT_EXPIRED":
+      return "it has expired (check the clocks)";
+    case "ERR_JWT_CLAIM_VALIDATION_FAILED": {
+      const claim = (err as { claim?: unknown }).claim;
+      if (claim === "iss") return "the issuer does not match OIDC_ISSUER";
+      if (claim === "aud") return "the audience does not match OIDC_CLIENT_ID";
+      return `the ${String(claim)} claim is invalid`;
+    }
+    case "ERR_JWKS_TIMEOUT":
+    case "ERR_JWKS_INVALID":
+      return "the signing keys (jwks_uri) could not be loaded";
+    default:
+      return "the signing keys could not be loaded or the token is malformed";
+  }
+}
+
 function htmlError(message: string, status: 400 | 403 | 500) {
   const safe = message.replace(/[&<>"]/g, (ch) => `&#${ch.charCodeAt(0)};`);
   return new Response(
@@ -177,9 +205,13 @@ auth.get("/callback", async (c) => {
       }),
       signal: AbortSignal.timeout(10_000),
     });
-    if (!res.ok) throw new Error(`token endpoint returned ${res.status}`);
+    if (!res.ok) {
+      const body = (await res.json().catch(() => ({}))) as { error?: unknown };
+      const code = typeof body.error === "string" ? ` (${body.error.slice(0, 60)})` : "";
+      throw new SignInError(`the token endpoint returned ${res.status}${code}`);
+    }
     const tokens = (await res.json()) as { id_token?: string };
-    if (!tokens.id_token) throw new Error("token response has no id_token");
+    if (!tokens.id_token) throw new SignInError("the token response has no id_token");
 
     let jwks = jwksCache.get(doc.jwks_uri);
     if (!jwks) {
@@ -189,16 +221,24 @@ auth.get("/callback", async (c) => {
     const { payload } = await jwtVerify(tokens.id_token, jwks, {
       issuer: doc.issuer,
       audience: cfg.clientId,
+    }).catch((err: unknown) => {
+      throw new SignInError(`the ID token could not be verified: ${idTokenProblem(err)}`);
     });
-    if (payload.nonce !== saved.nonce) throw new Error("nonce mismatch");
-    if (payload.email_verified === false) throw new Error("email address is not verified");
+    if (payload.nonce !== saved.nonce) throw new SignInError("the nonce does not match");
+    if (payload.email_verified === false) {
+      throw new SignInError("the identity provider reports the email address as not verified");
+    }
     email = typeof payload.email === "string" ? payload.email : undefined;
     name = typeof payload.name === "string" ? payload.name : undefined;
     const claim = payload[c.env.OIDC_GROUPS_CLAIM?.trim() || "groups"];
     if (Array.isArray(claim)) groups = claim.filter((g): g is string => typeof g === "string");
   } catch (err) {
     console.error("OIDC callback failed:", err);
-    return htmlError("Could not complete sign-in with the identity provider.", 500);
+    const reason =
+      err instanceof SignInError
+        ? err.message
+        : "the identity provider could not be reached from Cloudflare";
+    return htmlError(`Could not complete sign-in with the identity provider: ${reason}.`, 500);
   }
 
   if (!email) return htmlError("The identity provider did not return an email address.", 403);
