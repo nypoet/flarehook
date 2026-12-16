@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-16
+
 ### Added
 
 - `pnpm run setup:access` sets up Cloudflare Access through the Cloudflare
@@ -101,7 +103,8 @@ All notable changes to this project are documented here. The format follows
   Routing, with credentials encrypted at rest.
 - D1 schema, CI workflow and release deploy workflow.
 
-[Unreleased]: https://github.com/nypoet/flarehook/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/nypoet/flarehook/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/nypoet/flarehook/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/nypoet/flarehook/compare/v0.3.1...v1.0.0
 [0.3.1]: https://github.com/nypoet/flarehook/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/nypoet/flarehook/compare/v0.2.1...v0.3.0
