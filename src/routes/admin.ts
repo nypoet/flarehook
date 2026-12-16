@@ -548,10 +548,9 @@ admin.post("/rules/order", async (c) => {
 
 admin.delete("/rules/:id", async (c) => {
   const id = idParam(c.req.param("id"));
-  const [res] = await c.env.DB.batch([
-    c.env.DB.prepare("DELETE FROM routing_rules WHERE id = ?").bind(id),
-    c.env.DB.prepare("DELETE FROM digest_queue WHERE rule_id = ?").bind(id),
-  ]);
+  // Alerts the rule queued for a digest stay queued; the scheduler sends
+  // them with its next run because the rule no longer holds them back.
+  const res = await c.env.DB.prepare("DELETE FROM routing_rules WHERE id = ?").bind(id).run();
   invalidateConfig();
   return res?.meta.changes ? c.body(null, 204) : c.json({ error: "not found" }, 404);
 });
