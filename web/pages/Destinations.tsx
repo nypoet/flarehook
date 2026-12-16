@@ -21,6 +21,70 @@ interface FieldDef {
   kind?: "text" | "secret" | "checkbox";
   placeholder?: string;
   help?: string;
+  /** Values offered as suggestions; any other value can still be typed. */
+  suggestions?: string[];
+}
+
+const PUSHOVER_SOUNDS = [
+  "pushover",
+  "bike",
+  "bugle",
+  "cashregister",
+  "classical",
+  "cosmic",
+  "falling",
+  "gamelan",
+  "incoming",
+  "intermission",
+  "magic",
+  "mechanical",
+  "pianobar",
+  "siren",
+  "spacealarm",
+  "tugboat",
+  "alien",
+  "climb",
+  "persistent",
+  "echo",
+  "updown",
+  "vibrate",
+  "none",
+];
+
+const soundField = (key: string, label: string): FieldDef => ({
+  key: `sounds.${key}`,
+  label,
+  suggestions: PUSHOVER_SOUNDS,
+  placeholder: "Default sound",
+});
+
+/** Nested config objects (one level) are edited as "parent.child" fields. */
+function flattenConfig(config: Record<string, unknown>): Record<string, unknown> {
+  const flat: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(config)) {
+    if (value && typeof value === "object" && !Array.isArray(value)) {
+      for (const [k, v] of Object.entries(value)) flat[`${key}.${k}`] = v;
+    } else {
+      flat[key] = value;
+    }
+  }
+  return flat;
+}
+
+function nestConfig(flat: Record<string, unknown>): Record<string, unknown> {
+  const config: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(flat)) {
+    const dot = key.indexOf(".");
+    if (dot === -1) {
+      config[key] = value;
+      continue;
+    }
+    const parent = key.slice(0, dot);
+    const group = (config[parent] ?? {}) as Record<string, unknown>;
+    group[key.slice(dot + 1)] = value;
+    config[parent] = group;
+  }
+  return config;
 }
 
 const TYPES: Record<DestinationType, { label: string; fields: FieldDef[] }> = {
@@ -70,6 +134,10 @@ const TYPES: Record<DestinationType, { label: string; fields: FieldDef[] }> = {
         kind: "checkbox",
         help: "Repeats every minute until acknowledged, for up to an hour.",
       },
+      soundField("critical", "Sound for critical alerts"),
+      soundField("warning", "Sound for warnings"),
+      soundField("info", "Sound for info alerts"),
+      soundField("resolved", "Sound for recoveries"),
     ],
   },
   slack: {
@@ -205,7 +273,9 @@ function DestinationForm({
   const [name, setName] = useState(destination?.name ?? "");
   const [type, setType] = useState<DestinationType>(destination?.type ?? "discord");
   const [enabled, setEnabled] = useState(destination?.enabled ?? true);
-  const [config, setConfig] = useState<Record<string, unknown>>(destination?.config ?? {});
+  const [config, setConfig] = useState<Record<string, unknown>>(() =>
+    flattenConfig(destination?.config ?? {}),
+  );
   const [error, setError] = useState<unknown>();
   const [saving, setSaving] = useState(false);
 
@@ -219,10 +289,11 @@ function DestinationForm({
         // Empty strings are sent so optional fields can be cleared.
         else if (typeof v === "string") cleaned[f.key] = v.trim();
       }
+      const body = nestConfig(cleaned);
       if (destination) {
-        await api("PATCH", `/destinations/${destination.id}`, { name, enabled, config: cleaned });
+        await api("PATCH", `/destinations/${destination.id}`, { name, enabled, config: body });
       } else {
-        await api("POST", "/destinations", { name, type, enabled, config: cleaned });
+        await api("POST", "/destinations", { name, type, enabled, config: body });
       }
       onSaved();
     } catch (err) {
@@ -296,14 +367,24 @@ function DestinationForm({
             }
           >
             {(id) => (
-              <Input
-                id={id}
-                type={f.kind === "secret" ? "password" : "text"}
-                autoComplete="off"
-                value={String(config[f.key] ?? "")}
-                placeholder={f.placeholder}
-                onChange={(e) => setConfig((c) => ({ ...c, [f.key]: e.target.value }))}
-              />
+              <>
+                <Input
+                  id={id}
+                  type={f.kind === "secret" ? "password" : "text"}
+                  autoComplete="off"
+                  value={String(config[f.key] ?? "")}
+                  placeholder={f.placeholder}
+                  list={f.suggestions ? `${id}-suggestions` : undefined}
+                  onChange={(e) => setConfig((c) => ({ ...c, [f.key]: e.target.value }))}
+                />
+                {f.suggestions && (
+                  <datalist id={`${id}-suggestions`}>
+                    {f.suggestions.map((v) => (
+                      <option key={v} value={v} />
+                    ))}
+                  </datalist>
+                )}
+              </>
             )}
           </Field>
         ),
