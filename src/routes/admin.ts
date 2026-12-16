@@ -5,7 +5,7 @@ import { destinations as drivers, getDriver } from "../destinations";
 import { invalidateConfig, isValidTimeZone } from "../engine/config";
 import { deliverTo } from "../engine/deliver";
 import { parseClock } from "../engine/router";
-import { decryptJson, encryptJson, generateToken, sha256Hex } from "../lib/crypto";
+import { ChannelKeyError, decryptJson, encryptJson, generateToken, sha256Hex } from "../lib/crypto";
 import { type AdminVariables, adminAuth, authMode } from "../middleware/adminAuth";
 import type {
   DestinationRow,
@@ -38,6 +38,9 @@ admin.use("*", adminAuth);
 
 admin.onError((err, c) => {
   if (err instanceof BadRequest) return c.json({ error: err.message }, 400);
+  if (err instanceof ChannelKeyError) {
+    return c.json({ error: "server misconfigured", message: err.message }, 500);
+  }
   if (err instanceof Error && /UNIQUE constraint failed/.test(err.message)) {
     return c.json({ error: "a record with that slug already exists" }, 409);
   }

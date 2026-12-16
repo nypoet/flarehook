@@ -6,6 +6,17 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `pnpm run deploy` creates the D1 database if needed, applies migrations and
+  deploys in one step, and the README has a Deploy to Cloudflare button.
+
+### Changed
+
+- Destinations cannot be saved while `CHANNEL_SECRET_KEY` is missing, shorter
+  than 32 characters or still the example placeholder. Existing destinations
+  are still decrypted with the current key.
+
 ## [0.3.1] - 2026-12-16
 
 ### Fixed

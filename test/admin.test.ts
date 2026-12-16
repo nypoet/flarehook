@@ -158,6 +158,27 @@ describe("sources", () => {
   });
 });
 
+describe("channel key", () => {
+  it.each([
+    ["", "CHANNEL_SECRET_KEY is not set."],
+    ["replace-me", "at least 32 characters"],
+    ["too-short-key", "at least 32 characters"],
+  ])("refuses to store destinations with the key %j", async (key, message) => {
+    const res = await call(
+      "POST",
+      "/api/admin/destinations",
+      {
+        name: "Discord",
+        type: "discord",
+        config: { webhookUrl: "https://discord.com/api/webhooks/1/x" },
+      },
+      { env: { ...devEnv, CHANNEL_SECRET_KEY: key } },
+    );
+    expect(res.status).toBe(500);
+    expect(((await res.json()) as { message: string }).message).toContain(message);
+  });
+});
+
 describe("destinations", () => {
   let fetchSpy: ReturnType<typeof vi.spyOn>;
   beforeEach(() => {

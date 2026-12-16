@@ -3,7 +3,7 @@
 # (never commit .dev.vars).
 #
 # Generate the key with: openssl rand -base64 32
-CHANNEL_SECRET_KEY=replace-me
+CHANNEL_SECRET_KEY=
 
 # Local development only: skips the admin sign-in for requests to localhost.
 # Ignored on any other host. Uncomment in .dev.vars.

@@ -34,9 +34,24 @@ function deriveKey(secret: string): Promise<CryptoKey> {
 
 const ENVELOPE_VERSION = "v1";
 
+/** Shortest CHANNEL_SECRET_KEY accepted for encrypting new settings. */
+export const MIN_CHANNEL_KEY_LENGTH = 32;
+
+/** CHANNEL_SECRET_KEY is missing, or too weak to encrypt new settings with. */
+export class ChannelKeyError extends Error {}
+
+function checkChannelKey(secret: string): void {
+  if (!secret) throw new ChannelKeyError("CHANNEL_SECRET_KEY is not set.");
+  if (secret.length < MIN_CHANNEL_KEY_LENGTH || secret === "replace-me") {
+    throw new ChannelKeyError(
+      `CHANNEL_SECRET_KEY must be a random value of at least ${MIN_CHANNEL_KEY_LENGTH} characters. Generate one with: openssl rand -base64 32`,
+    );
+  }
+}
+
 /** Encrypts a JSON-serializable value into a versioned AES-GCM envelope. */
 export async function encryptJson(value: unknown, secret: string): Promise<string> {
-  if (!secret) throw new Error("CHANNEL_SECRET_KEY is not configured");
+  checkChannelKey(secret);
   const key = await deriveKey(secret);
   const iv = crypto.getRandomValues(new Uint8Array(12));
   const ciphertext = await crypto.subtle.encrypt(
@@ -48,7 +63,7 @@ export async function encryptJson(value: unknown, secret: string): Promise<strin
 }
 
 export async function decryptJson<T = unknown>(envelope: string, secret: string): Promise<T> {
-  if (!secret) throw new Error("CHANNEL_SECRET_KEY is not configured");
+  if (!secret) throw new ChannelKeyError("CHANNEL_SECRET_KEY is not set.");
   const [version, ivPart, dataPart] = envelope.split(".");
   if (version !== ENVELOPE_VERSION || !ivPart || !dataPart) {
     throw new Error("Unsupported encrypted config format");

@@ -103,10 +103,11 @@ describe("email", () => {
 
 describe("config encryption", () => {
   it("round-trips and rejects the wrong key", async () => {
-    const env = await encryptJson({ webhookUrl: "https://x" }, "key-one");
+    const one = "key-one-".padEnd(40, "1");
+    const env = await encryptJson({ webhookUrl: "https://x" }, one);
     expect(env.startsWith("v1.")).toBe(true);
-    await expect(decryptJson(env, "key-one")).resolves.toEqual({ webhookUrl: "https://x" });
-    await expect(decryptJson(env, "key-two")).rejects.toThrow();
+    await expect(decryptJson(env, one)).resolves.toEqual({ webhookUrl: "https://x" });
+    await expect(decryptJson(env, "key-two-".padEnd(40, "2"))).rejects.toThrow();
   });
 });
 
