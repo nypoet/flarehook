@@ -8,10 +8,13 @@ Telegram, ntfy, Pushover, Slack or email. It runs entirely on the Cloudflare
 Workers free tier, using D1 for state.
 
 [![CI](https://github.com/nypoet/flarehook/actions/workflows/ci.yml/badge.svg)](https://github.com/nypoet/flarehook/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/nypoet/flarehook)](https://github.com/nypoet/flarehook/releases)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 
 > Flarehook is in early development and has not had a stable release yet. See the
 > [milestones](https://github.com/nypoet/flarehook/milestones) for what is planned.
+
+![The alert log in the Flarehook dashboard](docs/images/alert-log.png)
 
 ## Features
 
@@ -22,15 +25,18 @@ Workers free tier, using D1 for state.
   delivered and include how many repeats were held back. A service that flaps
   between up and down is damped instead of flooding your phone.
 - **Routing rules** that match on source, minimum severity and tags, with quiet
-  hours that either drop alerts or hold them for a digest. Critical alerts can
-  be allowed through.
+  hours that either drop alerts or collect them into a digest sent when the
+  quiet window ends. Critical alerts can be allowed through.
+- **Reliable delivery**: failed deliveries are retried with backoff when the
+  destination may recover, such as on timeouts, rate limits and server errors.
 - **Destinations**: Discord, Telegram, ntfy, Pushover, Slack and Cloudflare
   Email Routing. Credentials are encrypted at rest with AES-GCM.
 - **Dashboard** for managing sources, destinations and rules, with a live
   alert log. Sign in through Cloudflare Access or any OpenID Connect provider
   (Authentik, Authelia, Keycloak, Pocket ID, Google and others).
-- **Free tier friendly**: no KV, small D1 footprint, and well under the 10 ms
-  CPU limit per request.
+- **Free plan friendly**: no KV, a small D1 footprint with daily cleanup, a few
+  milliseconds of CPU time per request, and a per-source rate limit on the
+  ingest endpoint.
 
 ## How it works
 
@@ -43,7 +49,9 @@ Each source gets its own URL and token. The adapter for that source converts
 the payload into a unified alert with a stable fingerprint. Routing rules decide
 which destinations should hear about it, deduplication decides whether now is
 the right time, and delivery happens after the webhook has already been
-answered with `202 Accepted`.
+answered with `202 Accepted`. A scheduled job runs every five minutes to send
+quiet-hours digests, retry failed deliveries and release alerts held back by
+flap damping.
 
 ## Getting started
 
@@ -89,6 +97,23 @@ be decrypted without it.
 
 Detailed setup guides for each adapter and destination are in the
 [wiki](https://github.com/nypoet/flarehook/wiki).
+
+## Documentation
+
+The [wiki](https://github.com/nypoet/flarehook/wiki) has the full
+documentation, including:
+
+- [Installation](https://github.com/nypoet/flarehook/wiki/Installation) and
+  [Authentication](https://github.com/nypoet/flarehook/wiki/Authentication)
+- [Sending webhooks](https://github.com/nypoet/flarehook/wiki/Sending-Webhooks)
+  and a setup guide for each adapter
+- [Routing rules](https://github.com/nypoet/flarehook/wiki/Routing-Rules) and
+  [Deduplication](https://github.com/nypoet/flarehook/wiki/Deduplication)
+- [Limits and hardening](https://github.com/nypoet/flarehook/wiki/Limits-and-Hardening)
+- [Troubleshooting](https://github.com/nypoet/flarehook/wiki/Troubleshooting) and the
+  [FAQ](https://github.com/nypoet/flarehook/wiki/FAQ)
+
+![Routing rules in the Flarehook dashboard](docs/images/routing-rules.png)
 
 ## Sending alerts
 
