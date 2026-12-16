@@ -11,9 +11,6 @@ Workers free tier, using D1 for state.
 [![Release](https://img.shields.io/github/v/release/nypoet/flarehook)](https://github.com/nypoet/flarehook/releases)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 
-> Flarehook is in early development and has not had a stable release yet. See the
-> [milestones](https://github.com/nypoet/flarehook/milestones) for what is planned.
-
 ![The alert log in the Flarehook dashboard](docs/images/alert-log.png)
 
 ## Features
