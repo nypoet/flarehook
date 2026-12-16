@@ -6,6 +6,14 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- An "Update Flarehook" GitHub Actions workflow for copies made with the
+  Deploy to Cloudflare button. Run from the Actions tab, or daily when the
+  `FLAREHOOK_AUTO_UPDATE` repository variable is `true`, it replaces the
+  copy's files with the latest release in one commit, keeps the Worker name,
+  database settings and workflows, and pushes so Workers Builds redeploys.
+
 ## [1.1.1] - 2026-12-16
 
 ### Added

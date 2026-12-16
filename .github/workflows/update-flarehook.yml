@@ -1,0 +1,52 @@
+# Keeps a copy of Flarehook, such as one made by the Deploy to Cloudflare
+# button, up to date with the latest release. It replaces the copy's files with
+# the release in one commit, keeps the Worker name and database settings, and
+# pushes. Workers Builds then deploys the update and applies migrations.
+#
+# Run it from the Actions tab with "Run workflow". To update automatically
+# every day, add a repository variable FLAREHOOK_AUTO_UPDATE with the value
+# true (Settings > Secrets and variables > Actions > Variables).
+#
+# Local changes to files other than wrangler.jsonc's names and the workflows
+# are replaced by the release.
+name: Update Flarehook
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "23 7 * * *"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-flarehook
+  cancel-in-progress: false
+
+jobs:
+  update:
+    # Never runs in the main repository, and on schedule only when enabled.
+    if: >-
+      github.repository != 'nypoet/flarehook' &&
+      (github.event_name == 'workflow_dispatch' || vars.FLAREHOOK_AUTO_UPDATE == 'true')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Fetch Flarehook releases
+        run: |
+          git remote add upstream https://github.com/nypoet/flarehook.git
+          git fetch --quiet --tags upstream
+      - name: Update to the latest release
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          latest=$(git tag --list 'v*' --sort=-v:refname | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | head -n 1)
+          # Use the update script from the release, so fixes to it apply even
+          # when this copy is older.
+          git show "$latest:scripts/update-from-upstream.mjs" > "$RUNNER_TEMP/update-from-upstream.mjs"
+          node "$RUNNER_TEMP/update-from-upstream.mjs"
