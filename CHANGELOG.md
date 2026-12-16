@@ -6,6 +6,14 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `pnpm run setup:access` sets up Cloudflare Access through the Cloudflare
+  API: an application for the dashboard that lets in the given email
+  addresses, an application that lets webhooks through to `/ingest/`, and the
+  `AUTH_MODE`, `ACCESS_TEAM_DOMAIN` and `ACCESS_AUD` settings on the Worker.
+  Running it again updates the same applications and policies.
+
 ## [1.0.0] - 2026-12-16
 
 ### Added
