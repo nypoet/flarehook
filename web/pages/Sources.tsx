@@ -219,6 +219,7 @@ function SourceForm({
     <Modal
       title={source ? `Edit ${source.name}` : "Add source"}
       onClose={onClose}
+      error={error}
       footer={
         <>
           <Button onClick={onClose}>Cancel</Button>
@@ -228,7 +229,6 @@ function SourceForm({
         </>
       }
     >
-      <ErrorBanner error={error} />
       <Field label="Name">
         {(id) => (
           <Input

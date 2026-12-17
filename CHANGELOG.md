@@ -6,6 +6,13 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- Dialogs taller than the window, such as adding a Signal destination, were
+  cut off at the top and could not be scrolled. Dialogs now fit the window,
+  keep their title and buttons in view, and scroll only the form. Save errors
+  stay visible above the form.
+
 ## [1.2.0] - 2026-12-16
 
 ### Added

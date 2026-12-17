@@ -242,6 +242,7 @@ function RuleForm({
     <Modal
       title={rule ? `Edit ${rule.name}` : "Add rule"}
       onClose={onClose}
+      error={error}
       footer={
         <>
           <Button onClick={onClose}>Cancel</Button>
@@ -251,7 +252,6 @@ function RuleForm({
         </>
       }
     >
-      <ErrorBanner error={error} />
       <Field label="Name">
         {(id) => (
           <Input

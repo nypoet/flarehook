@@ -178,34 +178,54 @@ export function Modal({
   onClose,
   children,
   footer,
+  error,
 }: {
   title: string;
   onClose: () => void;
   children: ReactNode;
   footer?: ReactNode;
+  /** Shown under the title, outside the scrolling body, so it is always visible. */
+  error?: unknown;
 }) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose]);
+  // Keep the page behind the dialog from scrolling while it is open.
+  useEffect(() => {
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = previous;
+    };
+  }, []);
+  // The dialog is never taller than the viewport: the title and footer stay in
+  // place and only the body scrolls, however many fields a form has.
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-slate-900/50 p-4 sm:items-center">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
       <div
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className="w-full max-w-lg rounded-lg bg-white shadow-xl dark:bg-slate-800"
+        className="flex max-h-full w-full max-w-lg flex-col rounded-lg bg-white shadow-xl dark:bg-slate-800"
       >
-        <div className="flex items-center justify-between border-b border-slate-200 px-5 py-3 dark:border-slate-700">
+        <div className="flex shrink-0 items-center justify-between border-b border-slate-200 px-5 py-3 dark:border-slate-700">
           <h2 className="font-semibold text-slate-900 dark:text-white">{title}</h2>
           <Button variant="ghost" size="sm" onClick={onClose} aria-label="Close">
             ✕
           </Button>
         </div>
-        <div className="space-y-4 px-5 py-4">{children}</div>
+        {Boolean(error) && (
+          <div className="shrink-0 px-5 pt-4 [&>div]:mb-0">
+            <ErrorBanner error={error} />
+          </div>
+        )}
+        <div className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain px-5 py-4">
+          {children}
+        </div>
         {footer && (
-          <div className="flex justify-end gap-2 border-t border-slate-200 px-5 py-3 dark:border-slate-700">
+          <div className="flex shrink-0 justify-end gap-2 border-t border-slate-200 px-5 py-3 dark:border-slate-700">
             {footer}
           </div>
         )}

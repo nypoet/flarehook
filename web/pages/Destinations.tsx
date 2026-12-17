@@ -343,6 +343,7 @@ function DestinationForm({
     <Modal
       title={destination ? `Edit ${destination.name}` : "Add destination"}
       onClose={onClose}
+      error={error}
       footer={
         <>
           <Button onClick={onClose}>Cancel</Button>
@@ -352,7 +353,6 @@ function DestinationForm({
         </>
       }
     >
-      <ErrorBanner error={error} />
       <Field label="Name">
         {(id) => (
           <Input
