@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.2.1] - 2026-12-17
+
 ### Fixed
 
 - Dialogs taller than the window, such as adding a Signal destination, were
@@ -144,7 +146,8 @@ All notable changes to this project are documented here. The format follows
   Routing, with credentials encrypted at rest.
 - D1 schema, CI workflow and release deploy workflow.
 
-[Unreleased]: https://github.com/nypoet/flarehook/compare/v1.2.0...HEAD
+[Unreleased]: https://github.com/nypoet/flarehook/compare/v1.2.1...HEAD
+[1.2.1]: https://github.com/nypoet/flarehook/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/nypoet/flarehook/compare/v1.1.1...v1.2.0
 [1.1.1]: https://github.com/nypoet/flarehook/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/nypoet/flarehook/compare/v1.0.0...v1.1.0
