@@ -3,7 +3,7 @@ import { createMiddleware } from "hono/factory";
 import { getAdapter } from "../adapters";
 import { processAlert } from "../engine/pipeline";
 import { type IngestVariables, ingestAuth } from "../middleware/ingestAuth";
-import { AdapterError, type Env } from "../types";
+import { AdapterError, type Env, IgnoredEvent } from "../types";
 
 export const MAX_BODY_BYTES = 256 * 1024;
 
@@ -45,6 +45,10 @@ ingest.post("/:sourceSlug", rateLimit, ingestAuth, async (c) => {
   const text = await c.req.text();
   if (text.length > MAX_BODY_BYTES) return c.json({ error: "payload too large" }, 413);
 
+  if (adapter.ignoresEmptyBody && text.trim() === "") {
+    return c.json({ status: "ignored", reason: "empty body" }, 202);
+  }
+
   const payload = await parseBody(text, c.req.header("content-type") ?? "");
   if (payload === undefined) return c.json({ error: "body must be JSON" }, 400);
 
@@ -53,6 +57,7 @@ ingest.post("/:sourceSlug", rateLimit, ingestAuth, async (c) => {
     alert = adapter.parse(payload, { source, headers: c.req.raw.headers, now: new Date() });
   } catch (err) {
     if (err instanceof AdapterError) return c.json({ error: err.message }, 400);
+    if (err instanceof IgnoredEvent) return c.json({ status: "ignored", reason: err.message }, 202);
     throw err;
   }
 

@@ -69,7 +69,7 @@ export interface AdminUser {
 }
 
 export type AdapterType =
-  "uptime-kuma" | "proxmox" | "unifi" | "home-assistant" | "arr" | "generic";
+  "uptime-kuma" | "proxmox" | "unifi" | "home-assistant" | "arr" | "incus" | "generic";
 
 export interface SourceRow {
   id: number;
@@ -141,11 +141,24 @@ export interface AdapterContext {
 export interface Adapter {
   type: AdapterType;
   parse(payload: unknown, ctx: AdapterContext): UnifiedAlert;
+  /**
+   * Accept an empty body as an event to ignore instead of rejecting it, for
+   * senders that repeat a request without its body.
+   */
+  ignoresEmptyBody?: boolean;
 }
 
 /** Thrown by adapters when a payload cannot be understood. Maps to HTTP 400. */
 export class AdapterError extends Error {
   override name = "AdapterError";
+}
+
+/**
+ * Thrown by adapters for a valid event that is not an alert, such as an
+ * instance being created. The sender gets 202 and nothing is logged.
+ */
+export class IgnoredEvent extends Error {
+  override name = "IgnoredEvent";
 }
 
 export interface DestinationDriver<C> {

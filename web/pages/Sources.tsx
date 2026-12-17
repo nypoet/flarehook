@@ -24,6 +24,7 @@ const ADAPTER_LABELS: Record<string, string> = {
   unifi: "UniFi",
   "home-assistant": "Home Assistant",
   arr: "Sonarr / Radarr / *arr",
+  incus: "Incus / IncusOS",
   generic: "Generic JSON",
 };
 
@@ -34,6 +35,8 @@ const AUTH_HINTS: Record<string, string> = {
   unifi: "UniFi alarm webhooks cannot set headers. Use the URL that includes the token.",
   "home-assistant": "Add an Authorization: Bearer <token> header to the rest_command.",
   arr: "In the Webhook connection, leave Username empty and paste the token as Password.",
+  incus:
+    "Incus webhook targets cannot send credentials. Use the URL that includes the token as logging.NAME.target.address.",
   generic: "Send the token as Authorization: Bearer <token>, or use the URL with the token.",
 };
 

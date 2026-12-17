@@ -6,6 +6,16 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Incus and IncusOS source, through an Incus logging target of type webhook.
+  Instances that stop without being asked to (a crash, or a shutdown from
+  inside the guest) fire an alert that clears when the instance starts again.
+  Cluster members going offline, and warning and error log messages, are
+  reported too. Stops requested through Incus are ignored.
+- Sources can ignore events that are not alerts. Flarehook answers them with
+  `202` and `"status": "ignored"` and does not log them.
+
 ## [1.2.1] - 2026-12-17
 
 ### Fixed
