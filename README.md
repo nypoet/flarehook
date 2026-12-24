@@ -53,8 +53,9 @@ events that would exceed the free plan.
   quiet window ends. Critical alerts can be allowed through.
 - **Reliable delivery**: failed deliveries are retried with backoff when the
   destination may recover, such as on timeouts, rate limits and server errors.
-- **Destinations**: Discord, Telegram, Signal, ntfy, Pushover, Slack and
-  Cloudflare Email Routing. Credentials are encrypted at rest with AES-GCM.
+- **Destinations**: Discord, Telegram, Signal, Matrix, Slack, ntfy, Gotify,
+  Pushover, Pushbullet, Bark, Home Assistant, Cloudflare Email Routing, and a
+  webhook for anything else. Credentials are encrypted at rest with AES-GCM.
 - **Dashboard** for managing sources, destinations and rules, with a live
   alert log. Sign in through Cloudflare Access or any OpenID Connect provider
   (Authentik, Authelia, Keycloak, Pocket ID, Google and others).

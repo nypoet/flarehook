@@ -1,6 +1,18 @@
 export type Severity = "info" | "warning" | "critical";
 export type DestinationType =
-  "discord" | "telegram" | "ntfy" | "pushover" | "slack" | "email" | "signal";
+  | "discord"
+  | "telegram"
+  | "ntfy"
+  | "pushover"
+  | "slack"
+  | "email"
+  | "signal"
+  | "gotify"
+  | "matrix"
+  | "home-assistant"
+  | "bark"
+  | "pushbullet"
+  | "webhook";
 
 export interface Me {
   email: string;

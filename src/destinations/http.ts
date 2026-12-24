@@ -2,17 +2,26 @@ import { DeliveryError } from "../types";
 
 const TIMEOUT_MS = 10_000;
 
-/** POSTs and throws a DeliveryError on network failure or a non-2xx response. */
-export async function post(
-  url: string,
-  init: { body: string; headers?: Record<string, string> },
-  service: string,
-): Promise<Response> {
+export interface HttpRequest {
+  /** Defaults to POST. */
+  method?: "GET" | "POST" | "PUT";
+  body?: string;
+  headers?: Record<string, string>;
+}
+
+/**
+ * Sends a request and throws a DeliveryError on network failure, a redirect
+ * or a non-2xx response. Every destination that speaks HTTP uses it.
+ */
+export async function request(url: string, init: HttpRequest, service: string): Promise<Response> {
   let res: Response;
   try {
     res = await fetch(url, {
-      method: "POST",
-      headers: { "content-type": "application/json", ...init.headers },
+      method: init.method ?? "POST",
+      headers: {
+        ...(init.body !== undefined ? { "content-type": "application/json" } : {}),
+        ...init.headers,
+      },
       body: init.body,
       // A redirect usually means a login page (for example Cloudflare Access)
       // answered instead of the service, so it is reported, not followed.
@@ -42,4 +51,13 @@ export async function post(
     );
   }
   return res;
+}
+
+/** POSTs a JSON body. See request(). */
+export function post(
+  url: string,
+  init: { body: string; headers?: Record<string, string> },
+  service: string,
+): Promise<Response> {
+  return request(url, { ...init, method: "POST" }, service);
 }

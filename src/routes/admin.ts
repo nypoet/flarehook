@@ -2,6 +2,7 @@ import { Hono } from "hono";
 import { adapters } from "../adapters";
 import { parseGenericConfig } from "../adapters/generic";
 import { destinations as drivers, getDriver } from "../destinations";
+import { SERVER_AUTH_SECRETS } from "../destinations/server";
 import { invalidateConfig, isValidTimeZone } from "../engine/config";
 import { deliverTo } from "../engine/deliver";
 import { parseClock } from "../engine/router";
@@ -23,11 +24,18 @@ export const MASK = "••••••••";
 const SECRET_FIELDS: Record<DestinationType, string[]> = {
   discord: ["webhookUrl"],
   telegram: ["botToken"],
-  ntfy: ["token"],
+  ntfy: ["token", ...SERVER_AUTH_SECRETS],
   pushover: ["appToken", "userKey"],
   slack: ["webhookUrl"],
   email: [],
-  signal: ["password", "accessClientSecret"],
+  signal: SERVER_AUTH_SECRETS,
+  gotify: ["appToken", ...SERVER_AUTH_SECRETS],
+  matrix: ["accessToken", ...SERVER_AUTH_SECRETS],
+  "home-assistant": ["token", ...SERVER_AUTH_SECRETS],
+  bark: ["deviceKey", ...SERVER_AUTH_SECRETS],
+  pushbullet: ["accessToken"],
+  // The URL and headers often carry a token.
+  webhook: ["url", "headers", ...SERVER_AUTH_SECRETS],
 };
 
 class BadRequest extends Error {}

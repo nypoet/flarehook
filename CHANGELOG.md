@@ -15,6 +15,11 @@ All notable changes to this project are documented here. The format follows
   reported too. Stops requested through Incus are ignored.
 - Sources can ignore events that are not alerts. Flarehook answers them with
   `202` and `"status": "ignored"` and does not log them.
+- Gotify, Matrix, Home Assistant notify, Bark and Pushbullet destinations.
+- Webhook destination, which posts each alert as JSON to any URL with optional
+  custom headers.
+- Every destination on a server you run yourself accepts a Cloudflare Access
+  service token.
 
 ## [1.2.1] - 2026-12-17
 

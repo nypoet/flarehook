@@ -1,8 +1,9 @@
 import type { DestinationDriver, Notification } from "../types";
 import { asRecord, optionalString, plainBody, requireString, requireUrl, subject } from "./format";
 import { post } from "./http";
+import { parseServerAuth, type ServerAuth, serverAuthHeaders } from "./server";
 
-export interface NtfyConfig {
+export interface NtfyConfig extends ServerAuth {
   serverUrl: string;
   topic: string;
   token?: string;
@@ -47,6 +48,7 @@ export const ntfy: DestinationDriver<NtfyConfig> = {
       serverUrl: requireUrl(c.serverUrl ?? "https://ntfy.sh", "serverUrl").replace(/\/+$/, ""),
       topic,
       token: optionalString(c.token),
+      ...parseServerAuth(c, { basicAuth: false }),
     };
   },
   async send(n, cfg) {
@@ -54,7 +56,10 @@ export const ntfy: DestinationDriver<NtfyConfig> = {
       `${cfg.serverUrl}/`,
       {
         body: JSON.stringify(buildNtfyPayload(n, cfg)),
-        headers: cfg.token ? { authorization: `Bearer ${cfg.token}` } : undefined,
+        headers: {
+          ...serverAuthHeaders(cfg),
+          ...(cfg.token ? { authorization: `Bearer ${cfg.token}` } : {}),
+        },
       },
       "ntfy",
     );

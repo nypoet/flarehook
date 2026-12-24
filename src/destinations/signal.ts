@@ -1,20 +1,17 @@
 import type { DestinationDriver, Notification } from "../types";
-import { asRecord, optionalString, plainBody, requireString, requireUrl, subject } from "./format";
+import { asRecord, plainBody, requireString, requireUrl, subject } from "./format";
 import { post } from "./http";
+import { parseServerAuth, type ServerAuth, serverAuthHeaders } from "./server";
 
 /**
  * Signal through a self-hosted signal-cli-rest-api server
  * (https://github.com/bbernhard/signal-cli-rest-api). Cloudflare must be able
  * to reach the server, for example through a Cloudflare Tunnel.
  */
-export interface SignalConfig {
+export interface SignalConfig extends ServerAuth {
   serverUrl: string;
   number: string;
   recipients: string[];
-  username?: string;
-  password?: string;
-  accessClientId?: string;
-  accessClientSecret?: string;
 }
 
 const PHONE = /^\+[1-9]\d{6,14}$/;
@@ -53,33 +50,17 @@ export const signal: DestinationDriver<SignalConfig> = {
         "number must be the registered Signal number in international format, like +15551234567",
       );
     }
-    const accessClientId = optionalString(c.accessClientId);
-    const accessClientSecret = optionalString(c.accessClientSecret);
-    if (Boolean(accessClientId) !== Boolean(accessClientSecret)) {
-      throw new Error("accessClientId and accessClientSecret must be set together");
-    }
     return {
       serverUrl: requireUrl(c.serverUrl, "serverUrl").replace(/\/+$/, ""),
       number,
       recipients: parseRecipients(c.recipients),
-      username: optionalString(c.username),
-      password: optionalString(c.password),
-      accessClientId,
-      accessClientSecret,
+      ...parseServerAuth(c),
     };
   },
   async send(n, cfg) {
-    const headers: Record<string, string> = {};
-    if (cfg.username || cfg.password) {
-      headers.authorization = `Basic ${btoa(`${cfg.username ?? ""}:${cfg.password ?? ""}`)}`;
-    }
-    if (cfg.accessClientId && cfg.accessClientSecret) {
-      headers["cf-access-client-id"] = cfg.accessClientId;
-      headers["cf-access-client-secret"] = cfg.accessClientSecret;
-    }
     await post(
       `${cfg.serverUrl}/v2/send`,
-      { body: JSON.stringify(buildSignalPayload(n, cfg)), headers },
+      { body: JSON.stringify(buildSignalPayload(n, cfg)), headers: serverAuthHeaders(cfg) },
       "Signal",
     );
   },

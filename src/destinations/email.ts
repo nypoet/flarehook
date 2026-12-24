@@ -1,5 +1,13 @@
 import { DeliveryError, type DestinationDriver, type Notification } from "../types";
-import { asRecord, hexColor, optionalString, plainBody, requireString, subject } from "./format";
+import {
+  asRecord,
+  escapeHtml,
+  hexColor,
+  optionalString,
+  plainBody,
+  requireString,
+  subject,
+} from "./format";
 
 export interface EmailConfig {
   to: string;
@@ -8,14 +16,6 @@ export interface EmailConfig {
 }
 
 const EMAIL_RE = /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/;
-
-function escapeHtml(value: string): string {
-  return value
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
-}
 
 export function buildEmailHtml(n: Notification): string {
   const body = escapeHtml(plainBody(n)).replace(/\n/g, "<br>");

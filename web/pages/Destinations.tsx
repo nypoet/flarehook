@@ -12,6 +12,7 @@ import {
   Modal,
   PageHeader,
   Select,
+  Textarea,
 } from "../components/ui";
 import { useLoad } from "../hooks";
 
@@ -19,6 +20,8 @@ interface FieldDef {
   key: string;
   label: string;
   kind?: "text" | "secret" | "checkbox";
+  /** Shows a multi-line text box. */
+  multiline?: boolean;
   placeholder?: string;
   help?: string;
   /** Values offered as suggestions; any other value can still be typed. */
@@ -57,6 +60,26 @@ const soundField = (key: string, label: string): FieldDef => ({
   suggestions: PUSHOVER_SOUNDS,
   placeholder: "Default sound",
 });
+
+/** For destinations on a server you run yourself. See src/destinations/server.ts. */
+const basicAuthFields: FieldDef[] = [
+  { key: "username", label: "Username", help: "Optional. For a server behind basic auth." },
+  { key: "password", label: "Password", kind: "secret", help: "Optional. For basic auth." },
+];
+
+const accessFields: FieldDef[] = [
+  {
+    key: "accessClientId",
+    label: "Access service token client ID",
+    help: "Optional. For a server behind Cloudflare Access.",
+  },
+  {
+    key: "accessClientSecret",
+    label: "Access service token client secret",
+    kind: "secret",
+    help: "Optional. Set together with the client ID.",
+  },
+];
 
 /** Nested config objects (one level) are edited as "parent.child" fields. */
 function flattenConfig(config: Record<string, unknown>): Record<string, unknown> {
@@ -120,6 +143,7 @@ const TYPES: Record<DestinationType, { label: string; fields: FieldDef[] }> = {
         kind: "secret",
         help: "Optional. For protected topics.",
       },
+      ...accessFields,
     ],
   },
   pushover: {
@@ -184,19 +208,127 @@ const TYPES: Record<DestinationType, { label: string; fields: FieldDef[] }> = {
         placeholder: "+15557654321, group.abc123=",
         help: "Phone numbers or group IDs, separated by commas.",
       },
-      { key: "username", label: "Username", help: "Optional. For a server behind basic auth." },
-      { key: "password", label: "Password", kind: "secret", help: "Optional. For basic auth." },
+      ...basicAuthFields,
+      ...accessFields,
+    ],
+  },
+  gotify: {
+    label: "Gotify",
+    fields: [
       {
-        key: "accessClientId",
-        label: "Access service token client ID",
-        help: "Optional. For a server behind Cloudflare Access.",
+        key: "serverUrl",
+        label: "Server URL",
+        placeholder: "https://gotify.example.com",
+        help: "It must be reachable from the internet, for example through a Cloudflare Tunnel.",
       },
       {
-        key: "accessClientSecret",
-        label: "Access service token client secret",
+        key: "appToken",
+        label: "Application token",
         kind: "secret",
-        help: "Optional. Set together with the client ID.",
+        help: "In Gotify: Apps → Create application.",
       },
+      ...basicAuthFields,
+      ...accessFields,
+    ],
+  },
+  matrix: {
+    label: "Matrix",
+    fields: [
+      { key: "homeserverUrl", label: "Homeserver URL", placeholder: "https://matrix.example.org" },
+      {
+        key: "accessToken",
+        label: "Access token",
+        kind: "secret",
+        help: "The access token of the account that posts the alerts. A separate bot account is best.",
+      },
+      {
+        key: "room",
+        label: "Room",
+        placeholder: "!abc123:example.org",
+        help: "A room ID or an alias like #alerts:example.org. The account must have joined the room, and the room must not be encrypted.",
+      },
+      ...accessFields,
+    ],
+  },
+  "home-assistant": {
+    label: "Home Assistant",
+    fields: [
+      {
+        key: "serverUrl",
+        label: "Home Assistant URL",
+        placeholder: "https://ha.example.com",
+        help: "It must be reachable from the internet.",
+      },
+      {
+        key: "token",
+        label: "Long-lived access token",
+        kind: "secret",
+        help: "In Home Assistant: your profile → Security → Long-lived access tokens.",
+      },
+      { key: "service", label: "Notify action", placeholder: "notify.mobile_app_phone" },
+      ...accessFields,
+    ],
+  },
+  bark: {
+    label: "Bark",
+    fields: [
+      {
+        key: "serverUrl",
+        label: "Server URL",
+        placeholder: "https://api.day.app",
+        help: "Optional. Leave empty for the public Bark server.",
+      },
+      {
+        key: "deviceKey",
+        label: "Device key",
+        kind: "secret",
+        help: "The part after the server address in the URL the Bark app shows.",
+      },
+      { key: "group", label: "Group", placeholder: "Flarehook", help: "Optional." },
+      {
+        key: "criticalBypass",
+        label: "Critical alerts sound in silent mode",
+        kind: "checkbox",
+      },
+      ...basicAuthFields,
+      ...accessFields,
+    ],
+  },
+  pushbullet: {
+    label: "Pushbullet",
+    fields: [
+      {
+        key: "accessToken",
+        label: "Access token",
+        kind: "secret",
+        help: "In Pushbullet: Settings → Account → Create Access Token.",
+      },
+      {
+        key: "deviceIden",
+        label: "Device ID",
+        help: "Optional. Leave empty to send to all your devices.",
+      },
+    ],
+  },
+  webhook: {
+    label: "Webhook",
+    fields: [
+      {
+        key: "url",
+        label: "URL",
+        kind: "secret",
+        placeholder: "https://example.com/hook",
+        help: "Receives each alert as a JSON POST.",
+      },
+      {
+        key: "headers",
+        label: "Headers",
+        kind: "secret",
+        multiline: true,
+        placeholder: "Authorization: Bearer my-token",
+        help: "Optional. One Name: value per line.",
+      },
+      ...accessFields,
     ],
   },
 };
@@ -404,15 +536,27 @@ function DestinationForm({
           >
             {(id) => (
               <>
-                <Input
-                  id={id}
-                  type={f.kind === "secret" ? "password" : "text"}
-                  autoComplete="off"
-                  value={String(config[f.key] ?? "")}
-                  placeholder={f.placeholder}
-                  list={f.suggestions ? `${id}-suggestions` : undefined}
-                  onChange={(e) => setConfig((c) => ({ ...c, [f.key]: e.target.value }))}
-                />
+                {f.multiline ? (
+                  <Textarea
+                    id={id}
+                    rows={3}
+                    autoComplete="off"
+                    spellCheck={false}
+                    value={String(config[f.key] ?? "")}
+                    placeholder={f.placeholder}
+                    onChange={(e) => setConfig((c) => ({ ...c, [f.key]: e.target.value }))}
+                  />
+                ) : (
+                  <Input
+                    id={id}
+                    type={f.kind === "secret" ? "password" : "text"}
+                    autoComplete="off"
+                    value={String(config[f.key] ?? "")}
+                    placeholder={f.placeholder}
+                    list={f.suggestions ? `${id}-suggestions` : undefined}
+                    onChange={(e) => setConfig((c) => ({ ...c, [f.key]: e.target.value }))}
+                  />
+                )}
                 {f.suggestions && (
                   <datalist id={`${id}-suggestions`}>
                     {f.suggestions.map((v) => (
