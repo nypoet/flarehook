@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-28
+
 ### Added
 
 - Microsoft Teams (through a Workflows webhook), Google Chat, Mattermost,
@@ -170,7 +172,8 @@ All notable changes to this project are documented here. The format follows
   Routing, with credentials encrypted at rest.
 - D1 schema, CI workflow and release deploy workflow.
 
-[Unreleased]: https://github.com/nypoet/flarehook/compare/v1.4.0...HEAD
+[Unreleased]: https://github.com/nypoet/flarehook/compare/v1.5.0...HEAD
+[1.5.0]: https://github.com/nypoet/flarehook/compare/v1.4.0...v1.5.0
 [1.4.0]: https://github.com/nypoet/flarehook/compare/v1.2.1...v1.4.0
 [1.2.1]: https://github.com/nypoet/flarehook/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/nypoet/flarehook/compare/v1.1.1...v1.2.0
