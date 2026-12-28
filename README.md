@@ -43,8 +43,8 @@ events that would exceed the free plan.
 ## Features
 
 - **Built-in adapters** for Uptime Kuma, Proxmox VE, UniFi Alarm Manager,
-  Home Assistant and the *arr apps (Sonarr, Radarr, Lidarr, Readarr, Prowlarr),
-  plus a generic mapper for anything else that sends JSON.
+  Home Assistant, Incus and the *arr apps (Sonarr, Radarr, Lidarr, Readarr,
+  Prowlarr), plus a generic mapper for anything else that sends JSON.
 - **Deduplication** with a cooldown per routing rule. Recoveries are always
   delivered and include how many repeats were held back. A service that flaps
   between up and down is damped instead of flooding your phone.
