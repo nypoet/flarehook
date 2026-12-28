@@ -36,6 +36,11 @@ const SECRET_FIELDS: Record<DestinationType, string[]> = {
   pushbullet: ["accessToken"],
   // The URL and headers often carry a token.
   webhook: ["url", "headers", ...SERVER_AUTH_SECRETS],
+  teams: ["webhookUrl"],
+  "google-chat": ["webhookUrl"],
+  mattermost: ["webhookUrl", ...SERVER_AUTH_SECRETS],
+  "rocket-chat": ["webhookUrl", ...SERVER_AUTH_SECRETS],
+  "nextcloud-talk": ["secret", ...SERVER_AUTH_SECRETS],
 };
 
 class BadRequest extends Error {}

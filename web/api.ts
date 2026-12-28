@@ -12,7 +12,12 @@ export type DestinationType =
   | "home-assistant"
   | "bark"
   | "pushbullet"
-  | "webhook";
+  | "webhook"
+  | "teams"
+  | "google-chat"
+  | "mattermost"
+  | "rocket-chat"
+  | "nextcloud-talk";
 
 export interface Me {
   email: string;

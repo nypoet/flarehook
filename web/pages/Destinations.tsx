@@ -310,6 +310,78 @@ const TYPES: Record<DestinationType, { label: string; fields: FieldDef[] }> = {
       },
     ],
   },
+  teams: {
+    label: "Microsoft Teams",
+    fields: [
+      {
+        key: "webhookUrl",
+        label: "Webhook URL",
+        kind: "secret",
+        placeholder: "https://...",
+        help: "In Teams: Workflows app → a template that posts when a webhook request is received.",
+      },
+    ],
+  },
+  "google-chat": {
+    label: "Google Chat",
+    fields: [
+      {
+        key: "webhookUrl",
+        label: "Webhook URL",
+        kind: "secret",
+        placeholder: "https://chat.googleapis.com/v1/spaces/...",
+        help: "Space menu → Apps & integrations → Webhooks. Needs a Google Workspace account.",
+      },
+    ],
+  },
+  mattermost: {
+    label: "Mattermost",
+    fields: [
+      {
+        key: "webhookUrl",
+        label: "Webhook URL",
+        kind: "secret",
+        placeholder: "https://mattermost.example.com/hooks/...",
+        help: "Integrations → Incoming Webhooks.",
+      },
+      ...basicAuthFields,
+      ...accessFields,
+    ],
+  },
+  "rocket-chat": {
+    label: "Rocket.Chat",
+    fields: [
+      {
+        key: "webhookUrl",
+        label: "Webhook URL",
+        kind: "secret",
+        placeholder: "https://chat.example.com/hooks/...",
+        help: "Workspace → Integrations → New → Incoming.",
+      },
+      ...basicAuthFields,
+      ...accessFields,
+    ],
+  },
+  "nextcloud-talk": {
+    label: "Nextcloud Talk",
+    fields: [
+      { key: "serverUrl", label: "Nextcloud URL", placeholder: "https://cloud.example.com" },
+      {
+        key: "conversation",
+        label: "Conversation",
+        placeholder: "abc12345",
+        help: "The conversation's link, or the token at the end of it.",
+      },
+      {
+        key: "secret",
+        label: "Bot secret",
+        kind: "secret",
+        help: "The secret used with occ talk:bot:install. The bot must be enabled in the conversation.",
+      },
+      ...basicAuthFields,
+      ...accessFields,
+    ],
+  },
   webhook: {
     label: "Webhook",
     fields: [

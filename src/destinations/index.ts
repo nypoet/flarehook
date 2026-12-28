@@ -2,14 +2,19 @@ import type { DestinationDriver, DestinationType } from "../types";
 import { bark } from "./bark";
 import { discord } from "./discord";
 import { email } from "./email";
+import { googleChat } from "./googlechat";
 import { gotify } from "./gotify";
 import { homeAssistantNotify } from "./homeassistant";
 import { matrix } from "./matrix";
+import { mattermost } from "./mattermost";
+import { nextcloudTalk } from "./nextcloudtalk";
 import { ntfy } from "./ntfy";
 import { pushbullet } from "./pushbullet";
 import { pushover } from "./pushover";
+import { rocketChat } from "./rocketchat";
 import { signal } from "./signal";
 import { slack } from "./slack";
+import { teams } from "./teams";
 import { telegram } from "./telegram";
 import { webhook } from "./webhook";
 
@@ -28,6 +33,11 @@ export const destinations: Record<DestinationType, DestinationDriver<any>> = {
   bark,
   pushbullet,
   webhook,
+  teams,
+  "google-chat": googleChat,
+  mattermost,
+  "rocket-chat": rocketChat,
+  "nextcloud-talk": nextcloudTalk,
 };
 
 export function getDriver(type: string) {

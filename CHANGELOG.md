@@ -6,6 +6,13 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Microsoft Teams (through a Workflows webhook), Google Chat, Mattermost,
+  Rocket.Chat and Nextcloud Talk (as a bot) destinations. Formatting characters
+  in alerts are shown as they were sent, and words like `@all` do not notify a
+  whole channel in Mattermost, Rocket.Chat and Nextcloud Talk.
+
 ## [1.4.0] - 2026-12-28
 
 ### Added

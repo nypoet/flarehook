@@ -92,3 +92,21 @@ export function escapeHtml(value: string): string {
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
 }
+
+/**
+ * Escapes Markdown so alert text is shown as it was sent. URLs are left alone,
+ * because chat apps link them as they are, escapes included.
+ */
+export function escapeMarkdown(value: string): string {
+  return value
+    .split(/(https?:\/\/[^\s<>[\]()]+)/)
+    .map((part, i) =>
+      i % 2 ? part : part.replace(/[`*_~[\]|]/g, "\\$&").replace(/^([ \t]*)([#>])/gm, "$1\\$2"),
+    )
+    .join("");
+}
+
+/** Keeps words like @all in an alert from notifying a whole channel. */
+export function defuseMentions(value: string): string {
+  return value.replace(/@(?=(?:all|here|channel|everyone)\b)/gi, "@\u200b");
+}
