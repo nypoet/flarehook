@@ -6,6 +6,12 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Apprise destination, through a self-hosted Apprise API server. It uses a
+  configuration stored on the server or Apprise URLs kept in Flarehook, and
+  reaches the many services Apprise supports.
+
 ## [1.5.1] - 2026-12-29
 
 ### Added

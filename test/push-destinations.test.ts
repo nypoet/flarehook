@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { apprise } from "../src/destinations/apprise";
 import { bark } from "../src/destinations/bark";
 import { gotify } from "../src/destinations/gotify";
 import { homeAssistantNotify } from "../src/destinations/homeassistant";
@@ -55,6 +56,35 @@ describe("push and webhook destinations", () => {
     });
     expect(r.body).toMatchObject({ title: "[Critical] NAS <down>", priority: 8 });
     expect(() => gotify.parseConfig({ serverUrl: "https://x.example" })).toThrow("appToken");
+  });
+
+  it("Apprise: uses a stored configuration or URLs, never both", async () => {
+    const serverUrl = "https://apprise.example.com/";
+    const stored = await sent(apprise, { serverUrl, key: "homelab", tag: "phone", ...access });
+    expect(stored.url).toBe("https://apprise.example.com/notify/homelab");
+    expect(stored.headers["cf-access-client-id"]).toBe("id.access");
+    expect(stored.body).toMatchObject({
+      title: "[Critical] NAS <down>",
+      type: "failure",
+      format: "text",
+      tag: "phone",
+    });
+    expect(stored.body.urls).toBeUndefined();
+
+    const all = await sent(apprise, { serverUrl, key: "homelab" });
+    expect(all.body.tag).toBe("all");
+
+    const urls = "json://a.example.com/\n\n  json://b.example.com/ ";
+    const direct = await sent(apprise, { serverUrl, urls }, info);
+    expect(direct.url).toBe("https://apprise.example.com/notify");
+    expect(direct.body).toMatchObject({
+      type: "info",
+      urls: "json://a.example.com/, json://b.example.com/",
+    });
+
+    for (const bad of [{}, { key: "k", urls }, { urls, tag: "phone" }, { key: "../add/x" }]) {
+      expect(() => apprise.parseConfig({ serverUrl, ...bad })).toThrow();
+    }
   });
 
   it("Matrix: sends escaped HTML to a room ID", async () => {

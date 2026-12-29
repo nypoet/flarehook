@@ -1,4 +1,5 @@
 import type { DestinationDriver, DestinationType } from "../types";
+import { apprise } from "./apprise";
 import { bark } from "./bark";
 import { discord } from "./discord";
 import { email } from "./email";
@@ -38,6 +39,7 @@ export const destinations: Record<DestinationType, DestinationDriver<any>> = {
   mattermost,
   "rocket-chat": rocketChat,
   "nextcloud-talk": nextcloudTalk,
+  apprise,
 };
 
 export function getDriver(type: string) {

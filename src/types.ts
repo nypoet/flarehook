@@ -102,7 +102,8 @@ export type DestinationType =
   | "google-chat"
   | "mattermost"
   | "rocket-chat"
-  | "nextcloud-talk";
+  | "nextcloud-talk"
+  | "apprise";
 
 export interface DestinationRow {
   id: number;

@@ -41,6 +41,8 @@ const SECRET_FIELDS: Record<DestinationType, string[]> = {
   mattermost: ["webhookUrl", ...SERVER_AUTH_SECRETS],
   "rocket-chat": ["webhookUrl", ...SERVER_AUTH_SECRETS],
   "nextcloud-talk": ["secret", ...SERVER_AUTH_SECRETS],
+  // Apprise URLs contain the credentials of each service.
+  apprise: ["urls", ...SERVER_AUTH_SECRETS],
 };
 
 class BadRequest extends Error {}

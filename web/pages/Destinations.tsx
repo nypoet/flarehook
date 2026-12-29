@@ -382,6 +382,38 @@ const TYPES: Record<DestinationType, { label: string; fields: FieldDef[] }> = {
       ...accessFields,
     ],
   },
+  apprise: {
+    label: "Apprise",
+    fields: [
+      {
+        key: "serverUrl",
+        label: "Apprise API URL",
+        placeholder: "https://apprise.example.com",
+        help: "Your Apprise API server. It must be reachable from the internet, for example through a Cloudflare Tunnel.",
+      },
+      {
+        key: "key",
+        label: "Configuration key",
+        placeholder: "apprise",
+        help: "Uses the services saved under this key on the Apprise server.",
+      },
+      {
+        key: "tag",
+        label: "Tags",
+        help: "Optional. Only services with these tags, or all of them when empty. A comma means or, a space means and.",
+      },
+      {
+        key: "urls",
+        label: "Apprise URLs",
+        kind: "secret",
+        multiline: true,
+        placeholder: "ntfys://ntfy.example.com/alerts",
+        help: "Instead of a key: one Apprise URL per line, kept in Flarehook.",
+      },
+      ...basicAuthFields,
+      ...accessFields,
+    ],
+  },
   webhook: {
     label: "Webhook",
     fields: [

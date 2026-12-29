@@ -55,7 +55,7 @@ events that would exceed the free plan.
   destination may recover, such as on timeouts, rate limits and server errors.
 - **Destinations**: Discord, Telegram, Signal, Matrix, Slack, Microsoft Teams,
   Google Chat, Mattermost, Rocket.Chat, Nextcloud Talk, ntfy, Gotify, Pushover,
-  Pushbullet, Bark, Home Assistant, Cloudflare Email Routing, and a webhook for
+  Pushbullet, Bark, Apprise, Home Assistant, Cloudflare Email Routing, and a webhook for
   anything else. Credentials are encrypted at rest with AES-GCM.
 - **Dashboard** for managing sources, destinations and rules, with a live
   alert log. Sign in through Cloudflare Access or any OpenID Connect provider
