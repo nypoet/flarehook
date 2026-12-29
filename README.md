@@ -53,18 +53,14 @@ when your homelab does not.
 Each one has a setup guide in the
 [wiki](https://github.com/nypoet/flarehook/wiki).
 
-**Sources**
-
-|                     |                                                           |
+| Sources             | Services                                                  |
 | ------------------- | --------------------------------------------------------- |
 | Monitoring          | Uptime Kuma, Cloudflare account notifications             |
 | Servers and network | Proxmox VE, Incus, UniFi Alarm Manager                    |
 | Home and media      | Home Assistant, Sonarr, Radarr, Lidarr, Readarr, Prowlarr |
 | Anything else       | Any service that sends JSON, through the generic adapter  |
 
-**Destinations**
-
-|               |                                                                                                                 |
+| Destinations  | Services                                                                                                        |
 | ------------- | --------------------------------------------------------------------------------------------------------------- |
 | Chat          | Discord, Telegram, Signal, Matrix, Slack, Microsoft Teams, Google Chat, Mattermost, Rocket.Chat, Nextcloud Talk |
 | Push          | ntfy, Gotify, Pushover, Pushbullet, Bark, Home Assistant                                                        |
@@ -135,14 +131,10 @@ for services that cannot set headers.
 
 ## How it works
 
-```mermaid
-flowchart LR
-    S[Your services] -->|webhook + token| A[Adapter]
-    A --> R[Routing rules]
-    R --> D[Deduplication]
-    D --> N[Destinations]
-    R -.->|quiet hours| Q[Digest]
-    Q -.-> N
+```
+service ── webhook ──▶ adapter ──▶ routing rules ──▶ deduplication ──▶ destinations
+                                        │                                  ▲
+                                        └── quiet hours ──▶ digest ────────┘
 ```
 
 The adapter for each source converts its payload into an alert with a status, a
