@@ -24,8 +24,8 @@ already use. It runs on the Cloudflare Workers free plan, so it keeps working
 when your homelab does not.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/alert-log-dark.png">
-  <img src="docs/images/alert-log.png" alt="The alert log in the Flarehook dashboard">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/hub-dark.svg">
+  <img src="docs/images/hub.svg" alt="Services such as Uptime Kuma and Proxmox VE send webhooks to Flarehook, which passes alerts on to apps such as Discord and Telegram">
 </picture>
 
 ## Features
@@ -44,8 +44,8 @@ when your homelab does not.
   AES-GCM encryption.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/routing-rules-dark.png">
-  <img src="docs/images/routing-rules.png" alt="Routing rules in the Flarehook dashboard">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/alert-log-dark.png">
+  <img src="docs/images/alert-log.png" alt="The alert log in the Flarehook dashboard">
 </picture>
 
 ## Integrations
@@ -131,11 +131,10 @@ for services that cannot set headers.
 
 ## How it works
 
-```
-service ── webhook ──▶ adapter ──▶ routing rules ──▶ deduplication ──▶ destinations
-                                        │                                  ▲
-                                        └── quiet hours ──▶ digest ────────┘
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/how-it-works-dark.svg">
+  <img src="docs/images/how-it-works.svg" alt="During one outage, five alerts come in: a new problem, three repeats that are held back, and a recovery. Two messages reach your phone.">
+</picture>
 
 The adapter for each source converts its payload into an alert with a status, a
 severity and a stable fingerprint. That is what makes deduplication, recoveries

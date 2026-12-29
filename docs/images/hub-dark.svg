@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 510" role="img" aria-label="Flarehook connects your services to your apps">
+<text x="170" y="34" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="24" font-weight="700" fill="#f1f5f9" text-anchor="middle" dominant-baseline="central">Your services</text>
+<text x="1110" y="34" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="24" font-weight="700" fill="#f1f5f9" text-anchor="middle" dominant-baseline="central">Your apps</text>
+<path d="M300 94C410 94 410 279 525 279" stroke="#64748b" stroke-width="3" fill="none"/><path d="M755 279C870 279 870 94 980 94" stroke="#f97316" stroke-width="3" fill="none"/>
+<path d="M300 168C410 168 410 279 525 279" stroke="#64748b" stroke-width="3" fill="none"/><path d="M755 279C870 279 870 168 980 168" stroke="#f97316" stroke-width="3" fill="none"/>
+<path d="M300 242C410 242 410 279 525 279" stroke="#64748b" stroke-width="3" fill="none"/><path d="M755 279C870 279 870 242 980 242" stroke="#f97316" stroke-width="3" fill="none"/>
+<path d="M300 316C410 316 410 279 525 279" stroke="#64748b" stroke-width="3" fill="none"/><path d="M755 279C870 279 870 316 980 316" stroke="#f97316" stroke-width="3" fill="none"/>
+<path d="M300 390C410 390 410 279 525 279" stroke="#64748b" stroke-width="3" fill="none"/><path d="M755 279C870 279 870 390 980 390" stroke="#f97316" stroke-width="3" fill="none"/>
+<path d="M300 464C410 464 410 279 525 279" stroke="#64748b" stroke-width="3" fill="none"/><path d="M755 279C870 279 870 464 980 464" stroke="#f97316" stroke-width="3" fill="none"/>
+<rect x="40" y="66" width="260" height="56" rx="14" fill="#1e293b" stroke="#475569" stroke-width="2" />
+<text x="170" y="94" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="21" font-weight="400" fill="#f1f5f9" text-anchor="middle" dominant-baseline="central">Uptime Kuma</text>
+<rect x="980" y="66" width="260" height="56" rx="14" fill="#1e293b" stroke="#475569" stroke-width="2" />
+<text x="1110" y="94" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="21" font-weight="400" fill="#f1f5f9" text-anchor="middle" dominant-baseline="central">Discord</text>
+<rect x="40" y="140" width="260" height="56" rx="14" fill="#1e293b" stroke="#475569" stroke-width="2" />
+<text x="170" y="168" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="21" font-weight="400" fill="#f1f5f9" text-anchor="middle" dominant-baseline="central">Proxmox VE</text>
+<rect x="980" y="140" width="260" height="56" rx="14" fill="#1e293b" stroke="#475569" stroke-width="2" />
+<text x="1110" y="168" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="21" font-weight="400" fill="#f1f5f9" text-anchor="middle" dominant-baseline="central">Telegram</text>
+<rect x="40" y="214" width="260" height="56" rx="14" fill="#1e293b" stroke="#475569" stroke-width="2" />
+<text x="170" y="242" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="21" font-weight="400" fill="#f1f5f9" text-anchor="middle" dominant-baseline="central">Home Assistant</text>
+<rect x="980" y="214" width="260" height="56" rx="14" fill="#1e293b" stroke="#475569" stroke-width="2" />
+<text x="1110" y="242" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="21" font-weight="400" fill="#f1f5f9" text-anchor="middle" dominant-baseline="central">Signal</text>
+<rect x="40" y="288" width="260" height="56" rx="14" fill="#1e293b" stroke="#475569" stroke-width="2" />
+<text x="170" y="316" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="21" font-weight="400" fill="#f1f5f9" text-anchor="middle" dominant-baseline="central">UniFi</text>
+<rect x="980" y="288" width="260" height="56" rx="14" fill="#1e293b" stroke="#475569" stroke-width="2" />
+<text x="1110" y="316" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="21" font-weight="400" fill="#f1f5f9" text-anchor="middle" dominant-baseline="central">ntfy</text>
+<rect x="40" y="362" width="260" height="56" rx="14" fill="#1e293b" stroke="#475569" stroke-width="2" />
+<text x="170" y="390" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="21" font-weight="400" fill="#f1f5f9" text-anchor="middle" dominant-baseline="central">Sonarr, Radarr</text>
+<rect x="980" y="362" width="260" height="56" rx="14" fill="#1e293b" stroke="#475569" stroke-width="2" />
+<text x="1110" y="390" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="21" font-weight="400" fill="#f1f5f9" text-anchor="middle" dominant-baseline="central">Email and SMS</text>
+<rect x="40" y="436" width="260" height="56" rx="14" fill="#1e293b" stroke="#475569" stroke-width="2" />
+<text x="170" y="464" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="21" font-weight="400" fill="#f1f5f9" text-anchor="middle" dominant-baseline="central">Any JSON webhook</text>
+<rect x="980" y="436" width="260" height="56" rx="14" fill="#1e293b" stroke="#475569" stroke-width="2" />
+<text x="1110" y="464" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="21" font-weight="400" fill="#f1f5f9" text-anchor="middle" dominant-baseline="central">17 more</text>
+<circle cx="640" cy="279" r="118" fill="#1e293b" stroke="#f97316" stroke-width="4"/>
+<g transform="translate(544 178) scale(1.5)"><g fill="#F97316" transform="translate(0 3)">
+    <path transform="translate(28 88.43)" d="M64 -5.5 A5.5 5.5 0 0 1 64 5.5 H32 C25 5.5 22 5.8 19.05 11 A22 22 0 1 1 -12.62 -18.02 A5.5 5.5 0 0 1 -6.31 -9.01 A11 11 0 1 0 9.526 5.5 C14 -2.25 19 -5.5 30 -5.5 Z"/>
+    <path transform="translate(92 88.43) rotate(-120)" d="M64 -5.5 A5.5 5.5 0 0 1 64 5.5 H32 C25 5.5 22 5.8 19.05 11 A22 22 0 1 1 -12.62 -18.02 A5.5 5.5 0 0 1 -6.31 -9.01 A11 11 0 1 0 9.526 5.5 C14 -2.25 19 -5.5 30 -5.5 Z"/>
+    <path d="M23.24 85.68 L39.24 57.96 C42.74 51.9 43.98 49.15 40.95 44 C39 40.6 38 37 38 33 C38 24 46 19 45 12 C50 14 53 18 53 20 C60 14 63 10 62 1 C74 10 82 21 82 31 A5.5 5.5 0 0 1 71 31 C70 25 66 22 60 22 A11 11 0 0 0 50.47 38.5 C54.95 46.25 55.26 52.2 49.76 61.73 L32.76 91.18 A5.5 5.5 0 0 1 23.24 85.68 Z"/>
+  </g></g>
+<text x="640" y="430" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="34" font-weight="700" fill="#f1f5f9" text-anchor="middle" dominant-baseline="central">Flarehook</text>
+<text x="640" y="466" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#a3b1c6" text-anchor="middle" dominant-baseline="central">drops repeats, applies your rules</text>
+</svg>

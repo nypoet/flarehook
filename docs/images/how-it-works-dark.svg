@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 510" role="img" aria-label="Flarehook turns five alerts about one outage into two messages">
+<text x="180" y="40" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="24" font-weight="700" fill="#f1f5f9" text-anchor="middle" dominant-baseline="central">Your homelab</text>
+<text x="640" y="40" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="24" font-weight="700" fill="#f1f5f9" text-anchor="middle" dominant-baseline="central">Flarehook</text>
+<text x="1090" y="40" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="24" font-weight="700" fill="#f1f5f9" text-anchor="middle" dominant-baseline="central">Your phone</text>
+<rect x="460" y="78" width="360" height="340" rx="14" fill="#1e293b" stroke="#475569" stroke-width="2" />
+<path d="M320 112H484" stroke="#64748b" stroke-width="3" fill="none"/>
+<path d="M796 112H916" stroke="#f97316" stroke-width="4" fill="none"/><path d="M914 103L932 112L914 121Z" fill="#f97316"/>
+<g>
+<rect x="40" y="87" width="280" height="50" rx="14" fill="#1e293b" stroke="#475569" stroke-width="2" />
+<circle cx="66" cy="112" r="7" fill="#dc2626"/>
+<text x="86" y="112" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#f1f5f9" text-anchor="start" dominant-baseline="central">Jellyfin is down</text>
+<text x="302" y="112" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="16" font-weight="400" fill="#a3b1c6" text-anchor="end" dominant-baseline="central">8:31</text>
+</g>
+<rect x="484" y="89" width="312" height="46" rx="14" fill="#0f172a" stroke="#f97316" stroke-width="2" />
+<text x="504" y="112" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="19" font-weight="700" fill="#f1f5f9" text-anchor="start" dominant-baseline="central">New problem</text>
+<text x="776" y="112" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="19" font-weight="700" fill="#fb923c" text-anchor="end" dominant-baseline="central">send it</text>
+<path d="M320 180H484" stroke="#64748b" stroke-width="3" fill="none" opacity="0.55"/>
+<g opacity="0.55">
+<rect x="40" y="155" width="280" height="50" rx="14" fill="#1e293b" stroke="#475569" stroke-width="2" />
+<circle cx="66" cy="180" r="7" fill="#dc2626"/>
+<text x="86" y="180" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#f1f5f9" text-anchor="start" dominant-baseline="central">Still down</text>
+<text x="302" y="180" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="16" font-weight="400" fill="#a3b1c6" text-anchor="end" dominant-baseline="central">8:32</text>
+</g>
+<g>
+<rect x="484" y="157" width="312" height="46" rx="14" fill="none" stroke="#475569" stroke-width="2" stroke-dasharray="7 6"/>
+<text x="504" y="180" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="19" font-weight="400" fill="#a3b1c6" text-anchor="start" dominant-baseline="central">Repeat</text>
+<text x="776" y="180" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="19" font-weight="400" fill="#a3b1c6" text-anchor="end" dominant-baseline="central">held back</text>
+</g>
+<path d="M320 248H484" stroke="#64748b" stroke-width="3" fill="none" opacity="0.55"/>
+<g opacity="0.55">
+<rect x="40" y="223" width="280" height="50" rx="14" fill="#1e293b" stroke="#475569" stroke-width="2" />
+<circle cx="66" cy="248" r="7" fill="#dc2626"/>
+<text x="86" y="248" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#f1f5f9" text-anchor="start" dominant-baseline="central">Still down</text>
+<text x="302" y="248" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="16" font-weight="400" fill="#a3b1c6" text-anchor="end" dominant-baseline="central">8:33</text>
+</g>
+<g>
+<rect x="484" y="225" width="312" height="46" rx="14" fill="none" stroke="#475569" stroke-width="2" stroke-dasharray="7 6"/>
+<text x="504" y="248" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="19" font-weight="400" fill="#a3b1c6" text-anchor="start" dominant-baseline="central">Repeat</text>
+<text x="776" y="248" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="19" font-weight="400" fill="#a3b1c6" text-anchor="end" dominant-baseline="central">held back</text>
+</g>
+<path d="M320 316H484" stroke="#64748b" stroke-width="3" fill="none" opacity="0.55"/>
+<g opacity="0.55">
+<rect x="40" y="291" width="280" height="50" rx="14" fill="#1e293b" stroke="#475569" stroke-width="2" />
+<circle cx="66" cy="316" r="7" fill="#dc2626"/>
+<text x="86" y="316" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#f1f5f9" text-anchor="start" dominant-baseline="central">Still down</text>
+<text x="302" y="316" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="16" font-weight="400" fill="#a3b1c6" text-anchor="end" dominant-baseline="central">8:34</text>
+</g>
+<g>
+<rect x="484" y="293" width="312" height="46" rx="14" fill="none" stroke="#475569" stroke-width="2" stroke-dasharray="7 6"/>
+<text x="504" y="316" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="19" font-weight="400" fill="#a3b1c6" text-anchor="start" dominant-baseline="central">Repeat</text>
+<text x="776" y="316" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="19" font-weight="400" fill="#a3b1c6" text-anchor="end" dominant-baseline="central">held back</text>
+</g>
+<path d="M320 384H484" stroke="#64748b" stroke-width="3" fill="none"/>
+<path d="M796 384H916" stroke="#f97316" stroke-width="4" fill="none"/><path d="M914 375L932 384L914 393Z" fill="#f97316"/>
+<g>
+<rect x="40" y="359" width="280" height="50" rx="14" fill="#1e293b" stroke="#475569" stroke-width="2" />
+<circle cx="66" cy="384" r="7" fill="#16a34a"/>
+<text x="86" y="384" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#f1f5f9" text-anchor="start" dominant-baseline="central">Jellyfin is up</text>
+<text x="302" y="384" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="16" font-weight="400" fill="#a3b1c6" text-anchor="end" dominant-baseline="central">8:42</text>
+</g>
+<rect x="484" y="361" width="312" height="46" rx="14" fill="#0f172a" stroke="#f97316" stroke-width="2" />
+<text x="504" y="384" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="19" font-weight="700" fill="#f1f5f9" text-anchor="start" dominant-baseline="central">Recovered</text>
+<text x="776" y="384" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="19" font-weight="700" fill="#fb923c" text-anchor="end" dominant-baseline="central">send it</text>
+<rect x="940" y="74" width="300" height="76" rx="14" fill="#0f172a" stroke="#475569" stroke-width="2" />
+<rect x="954" y="88" width="6" height="48" rx="3" fill="#dc2626"/>
+<text x="976" y="99" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="20" font-weight="700" fill="#f1f5f9" text-anchor="start" dominant-baseline="central">Jellyfin is down</text>
+<text x="976" y="127" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="16" font-weight="400" fill="#a3b1c6" text-anchor="start" dominant-baseline="central">8:31</text>
+<rect x="940" y="346" width="300" height="76" rx="14" fill="#0f172a" stroke="#475569" stroke-width="2" />
+<rect x="954" y="360" width="6" height="48" rx="3" fill="#16a34a"/>
+<text x="976" y="371" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="20" font-weight="700" fill="#f1f5f9" text-anchor="start" dominant-baseline="central">Jellyfin is up</text>
+<text x="976" y="399" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="16" font-weight="400" fill="#a3b1c6" text-anchor="start" dominant-baseline="central">3 repeats held back</text>
+<text x="640" y="470" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="24" font-weight="700" fill="#f1f5f9" text-anchor="middle" dominant-baseline="central">5 alerts in, 2 messages out</text>
+</svg>
