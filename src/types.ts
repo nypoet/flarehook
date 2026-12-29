@@ -69,7 +69,14 @@ export interface AdminUser {
 }
 
 export type AdapterType =
-  "uptime-kuma" | "proxmox" | "unifi" | "home-assistant" | "arr" | "incus" | "generic";
+  | "uptime-kuma"
+  | "proxmox"
+  | "unifi"
+  | "home-assistant"
+  | "arr"
+  | "incus"
+  | "cloudflare"
+  | "generic";
 
 export interface SourceRow {
   id: number;

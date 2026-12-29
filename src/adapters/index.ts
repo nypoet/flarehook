@@ -1,5 +1,6 @@
 import type { Adapter, AdapterType } from "../types";
 import { arr } from "./arr";
+import { cloudflare } from "./cloudflare";
 import { generic } from "./generic";
 import { homeAssistant } from "./home-assistant";
 import { incus } from "./incus";
@@ -14,6 +15,7 @@ export const adapters: Record<AdapterType, Adapter> = {
   "home-assistant": homeAssistant,
   arr,
   incus,
+  cloudflare,
   generic,
 };
 

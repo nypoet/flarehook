@@ -87,6 +87,14 @@ const GUIDES: Record<string, SetupGuide> = {
       },
     ],
   },
+  cloudflare: {
+    intro:
+      "In the Cloudflare dashboard, open the account's notification settings, go to Destinations and create a webhook with these values. After Save and Test, add the webhook to each notification you want to receive.",
+    fields: (r) => [
+      { label: "URL", value: r.webhook_url },
+      { label: "Secret", value: r.token },
+    ],
+  },
 };
 
 const DEFAULT_GUIDE: SetupGuide = {

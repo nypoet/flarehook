@@ -7,8 +7,9 @@ export type IngestVariables = { source: SourceRow };
 
 /**
  * Extracts the ingest token. Accepted, in order of preference:
- * `Authorization: Bearer`, `X-Webhook-Token`, the password of
- * `Authorization: Basic`, and the `token` query parameter.
+ * `Authorization: Bearer`, the password of `Authorization: Basic`,
+ * `X-Webhook-Token`, `cf-webhook-auth` (the secret of a Cloudflare
+ * notification webhook), and the `token` query parameter.
  */
 export function extractToken(req: Request): string | undefined {
   const auth = req.headers.get("authorization");
@@ -26,7 +27,7 @@ export function extractToken(req: Request): string | undefined {
       }
     }
   }
-  const header = req.headers.get("x-webhook-token");
+  const header = req.headers.get("x-webhook-token") ?? req.headers.get("cf-webhook-auth");
   if (header) return header.trim();
   return new URL(req.url).searchParams.get("token") ?? undefined;
 }

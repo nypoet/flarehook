@@ -26,6 +26,7 @@ const ADAPTER_LABELS: Record<string, string> = {
   "home-assistant": "Home Assistant",
   arr: "Sonarr / Radarr / *arr",
   incus: "Incus / IncusOS",
+  cloudflare: "Cloudflare notifications",
   generic: "Generic JSON",
 };
 

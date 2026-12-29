@@ -13,6 +13,9 @@ All notable changes to this project are documented here. The format follows
   reaches the many services Apprise supports.
 - PagerDuty, GoAlert and Alerta destinations. A recovery closes the incident
   its alert opened.
+- Cloudflare source for account notifications, such as tunnel health, DDoS
+  attacks and expiring certificates. The token goes in the webhook's Secret
+  field, which Cloudflare sends in the `cf-webhook-auth` header.
 - SMS through Twilio, kept to three message segments, and email through Resend.
 
 ### Changed

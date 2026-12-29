@@ -27,15 +27,21 @@ describe("source setup", () => {
     });
   });
 
-  it.each(["uptime-kuma", "proxmox", "unifi", "home-assistant", "arr", "incus", "generic"])(
-    "%s: has the address and the token among the values to paste",
-    (type) => {
-      const values = setupFor(type)
-        .fields(result)
-        .map((f) => f.value)
-        .join("\n");
-      expect(values).toContain(result.webhook_url);
-      expect(values).toContain(result.token);
-    },
-  );
+  it.each([
+    "uptime-kuma",
+    "proxmox",
+    "unifi",
+    "home-assistant",
+    "arr",
+    "incus",
+    "cloudflare",
+    "generic",
+  ])("%s: has the address and the token among the values to paste", (type) => {
+    const values = setupFor(type)
+      .fields(result)
+      .map((f) => f.value)
+      .join("\n");
+    expect(values).toContain(result.webhook_url);
+    expect(values).toContain(result.token);
+  });
 });
