@@ -8,7 +8,7 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
-- A logo, shown in the dashboard, the browser tab and the README.
+- A logo, shown in the dashboard and the browser tab.
 
 ## [1.6.0] - 2026-12-29
 
