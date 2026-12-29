@@ -25,7 +25,7 @@
     "cf-typegen": "wrangler types --env-interface CloudflareBindings"
   },
   "dependencies": {
-    "hono": "^5.0.3",
+    "hono": "^5.0.6",
     "jose": "^6.3.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
