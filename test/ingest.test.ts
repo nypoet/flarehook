@@ -222,7 +222,63 @@ describe("POST /ingest/:sourceSlug", () => {
       env,
       ctx,
     );
+    await waitOnExecutionContext(ctx);
     expect(res.status).toBe(400);
+  });
+
+  describe("rejected requests", () => {
+    async function send(body: string, token = TOKEN) {
+      const ctx = createExecutionContext();
+      const res = await app.fetch(
+        new Request("https://flarehook.test/ingest/kuma", {
+          method: "POST",
+          headers: { authorization: `Bearer ${token}` },
+          body,
+        }),
+        env,
+        ctx,
+      );
+      await waitOnExecutionContext(ctx);
+      return res;
+    }
+    const rejected = async () =>
+      (
+        await env.DB.prepare(
+          "SELECT title, message, action_taken, raw_json FROM alert_logs ORDER BY id",
+        ).all()
+      ).results;
+
+    it("logs the reason once, and explains the missing Proxmox body", async () => {
+      await env.DB.prepare("UPDATE sources SET adapter_type = 'proxmox'").run();
+      invalidateConfig();
+      const res = await send("");
+      expect(res.status).toBe(400);
+      expect(((await res.json()) as { error: string }).error).toMatch(/empty.*template into Body/);
+      await send("");
+      expect(await rejected()).toEqual([
+        {
+          title: "Webhook from Uptime Kuma could not be read",
+          message: expect.stringContaining("template into Body"),
+          action_taken: "failed",
+          raw_json: null,
+        },
+      ]);
+      // A different problem is logged as well.
+      await send("{ broken");
+      expect(await rejected()).toHaveLength(2);
+    });
+
+    it("keeps the body only for sources that store payloads", async () => {
+      await env.DB.prepare("UPDATE sources SET store_raw = 1").run();
+      invalidateConfig();
+      await send("not json");
+      expect(await rejected()).toMatchObject([{ raw_json: '"not json"' }]);
+    });
+
+    it("does not log requests with a wrong token", async () => {
+      expect((await send("", "wrong")).status).toBe(401);
+      expect(await rejected()).toEqual([]);
+    });
   });
 });
 

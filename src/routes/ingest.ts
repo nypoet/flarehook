@@ -2,6 +2,7 @@ import { Hono } from "hono";
 import { createMiddleware } from "hono/factory";
 import { getAdapter } from "../adapters";
 import { processAlert } from "../engine/pipeline";
+import { logRejected } from "../engine/rejected";
 import { type IngestVariables, ingestAuth } from "../middleware/ingestAuth";
 import { AdapterError, type Env, IgnoredEvent } from "../types";
 
@@ -49,14 +50,23 @@ ingest.post("/:sourceSlug", rateLimit, ingestAuth, async (c) => {
     return c.json({ status: "ignored", reason: "empty body" }, 202);
   }
 
+  const reject = (reason: string) => {
+    c.executionCtx.waitUntil(logRejected(c.env, source, reason, text));
+    return c.json({ error: reason }, 400);
+  };
+
   const payload = await parseBody(text, c.req.header("content-type") ?? "");
-  if (payload === undefined) return c.json({ error: "body must be JSON" }, 400);
+  if (payload === undefined) {
+    const problem =
+      text.trim() === "" ? "The request body is empty." : "The request body is not valid JSON.";
+    return reject(adapter.bodyHint ? `${problem} ${adapter.bodyHint}` : problem);
+  }
 
   let alert: ReturnType<typeof adapter.parse>;
   try {
     alert = adapter.parse(payload, { source, headers: c.req.raw.headers, now: new Date() });
   } catch (err) {
-    if (err instanceof AdapterError) return c.json({ error: err.message }, 400);
+    if (err instanceof AdapterError) return reject(err.message);
     if (err instanceof IgnoredEvent) return c.json({ status: "ignored", reason: err.message }, 202);
     throw err;
   }

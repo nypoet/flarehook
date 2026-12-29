@@ -6,6 +6,18 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.5.1] - 2026-12-29
+
+### Added
+
+- After you create a source, the dashboard shows everything to paste into the
+  service, in the order its form asks for it, with a copy button for each part.
+  For Proxmox this includes the body template. A **Setup** button shows the
+  same for sources you already have.
+- Webhooks with a valid token that Flarehook cannot read, such as one with an
+  empty body, now appear in the alert log as `failed` with the reason.
+- The Proxmox source is confirmed to work with Proxmox Datacenter Manager.
+
 ## [1.5.0] - 2026-12-28
 
 ### Added
@@ -172,7 +184,8 @@ All notable changes to this project are documented here. The format follows
   Routing, with credentials encrypted at rest.
 - D1 schema, CI workflow and release deploy workflow.
 
-[Unreleased]: https://github.com/nypoet/flarehook/compare/v1.5.0...HEAD
+[Unreleased]: https://github.com/nypoet/flarehook/compare/v1.5.1...HEAD
+[1.5.1]: https://github.com/nypoet/flarehook/compare/v1.5.0...v1.5.1
 [1.5.0]: https://github.com/nypoet/flarehook/compare/v1.4.0...v1.5.0
 [1.4.0]: https://github.com/nypoet/flarehook/compare/v1.2.1...v1.4.0
 [1.2.1]: https://github.com/nypoet/flarehook/compare/v1.2.0...v1.2.1

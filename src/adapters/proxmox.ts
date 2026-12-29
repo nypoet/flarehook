@@ -5,21 +5,13 @@ import { asObject, makeAlert, optObject, slugPart, str, toIso } from "./util";
 const JOB_TYPES = new Set(["vzdump", "replication"]);
 
 /**
- * Proxmox VE webhook notification target (PVE 8.3+). Expects the body
- * template documented in the wiki:
- *
- * ```
- * {
- *   "title": "{{ escape title }}",
- *   "message": "{{ escape message }}",
- *   "severity": "{{ severity }}",
- *   "timestamp": {{ timestamp }},
- *   "fields": {{ json fields }}
- * }
- * ```
+ * Webhook notification targets of Proxmox VE (8.3+) and Proxmox Datacenter
+ * Manager. Expects the body in PROXMOX_BODY_TEMPLATE.
  */
 export const proxmox: Adapter = {
   type: "proxmox",
+  bodyHint:
+    "In Proxmox, edit the webhook target and paste the template into Body. Sources → Setup shows it.",
   parse(payload, ctx) {
     const body = asObject(payload);
     const fields = optObject(body.fields) ?? {};

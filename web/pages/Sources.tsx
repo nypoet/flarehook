@@ -17,27 +17,16 @@ import {
   Textarea,
 } from "../components/ui";
 import { useLoad } from "../hooks";
+import { setupFor, TOKEN_PLACEHOLDER } from "../sourceSetup";
 
 const ADAPTER_LABELS: Record<string, string> = {
   "uptime-kuma": "Uptime Kuma",
-  proxmox: "Proxmox VE",
+  proxmox: "Proxmox VE / Datacenter Manager",
   unifi: "UniFi",
   "home-assistant": "Home Assistant",
   arr: "Sonarr / Radarr / *arr",
   incus: "Incus / IncusOS",
   generic: "Generic JSON",
-};
-
-const AUTH_HINTS: Record<string, string> = {
-  "uptime-kuma":
-    'In the webhook notification, add a custom header: {"Authorization": "Bearer <token>"}.',
-  proxmox: "Add a header to the webhook target: Authorization = Bearer <token>.",
-  unifi: "UniFi alarm webhooks cannot set headers. Use the URL that includes the token.",
-  "home-assistant": "Add an Authorization: Bearer <token> header to the rest_command.",
-  arr: "In the Webhook connection, leave Username empty and paste the token as Password.",
-  incus:
-    "Incus webhook targets cannot send credentials. Use the URL that includes the token as logging.NAME.target.address.",
-  generic: "Send the token as Authorization: Bearer <token>, or use the URL with the token.",
 };
 
 const GENERIC_EXAMPLE = `{
@@ -53,10 +42,7 @@ export function SourcesPage() {
     api<{ items: Source[]; adapterTypes: string[] }>("GET", "/sources"),
   );
   const [editing, setEditing] = useState<Source | "new" | null>(null);
-  const [token, setToken] = useState<{
-    source: Source | { name: string; adapter_type: string };
-    result: TokenResult;
-  }>();
+  const [setup, setSetup] = useState<{ source: Source; result?: TokenResult }>();
   const [actionError, setActionError] = useState<unknown>();
 
   const rotate = async (s: Source) => {
@@ -65,7 +51,7 @@ export function SourcesPage() {
     )
       return;
     try {
-      setToken({ source: s, result: await api<TokenResult>("POST", `/sources/${s.id}/token`) });
+      setSetup({ source: s, result: await api<TokenResult>("POST", `/sources/${s.id}/token`) });
     } catch (err) {
       setActionError(err);
     }
@@ -127,6 +113,9 @@ export function SourcesPage() {
                 </code>
               </div>
               <div className="flex flex-wrap gap-2">
+                <Button size="sm" onClick={() => setSetup({ source: s })}>
+                  Setup
+                </Button>
                 <Button size="sm" onClick={() => setEditing(s)}>
                   Edit
                 </Button>
@@ -152,12 +141,12 @@ export function SourcesPage() {
           onClose={() => setEditing(null)}
           onSaved={async (created) => {
             setEditing(null);
-            if (created) setToken(created);
+            if (created) setSetup(created);
             await reload();
           }}
         />
       )}
-      {token && <TokenModal {...token} onClose={() => setToken(undefined)} />}
+      {setup && <SetupModal {...setup} onClose={() => setSetup(undefined)} />}
     </>
   );
 }
@@ -296,18 +285,26 @@ function SourceForm({
   );
 }
 
-function TokenModal({
+/** Shows what to paste into the service. The token is only known right after it was made. */
+function SetupModal({
   source,
   result,
   onClose,
 }: {
-  source: { name: string; adapter_type: string };
-  result: TokenResult;
+  source: Source;
+  result?: TokenResult;
   onClose: () => void;
 }) {
+  const guide = setupFor(source.adapter_type);
+  const values = result ?? {
+    token: TOKEN_PLACEHOLDER,
+    webhook_url: source.webhook_url,
+    webhook_url_with_token: `${source.webhook_url}?token=${TOKEN_PLACEHOLDER}`,
+  };
+  const fields = guide.fields(values);
   return (
     <Modal
-      title={`Webhook for ${source.name}`}
+      title={`Set up ${source.name}`}
       onClose={onClose}
       footer={
         <Button variant="primary" onClick={onClose}>
@@ -315,19 +312,17 @@ function TokenModal({
         </Button>
       }
     >
+      <p className="text-sm text-slate-600 dark:text-slate-400">{guide.intro}</p>
       <p className="text-sm text-amber-800 dark:text-amber-300">
-        Copy the token now. It is not shown again; generate a new one if you lose it.
+        {result
+          ? "Copy these now. The token is not shown again; generate a new one if you lose it."
+          : `Replace ${TOKEN_PLACEHOLDER} with the source's token. If you no longer have it, use New token.`}
       </p>
-      <CopyField label="Webhook URL" value={result.webhook_url} />
-      <CopyField label="Token" value={result.token} />
-      <CopyField
-        label="URL with token (for services that cannot set headers)"
-        value={result.webhook_url_with_token}
-      />
-      {AUTH_HINTS[source.adapter_type] && (
-        <p className="text-sm text-slate-600 dark:text-slate-400">
-          {AUTH_HINTS[source.adapter_type]}
-        </p>
+      {fields.map((f) => (
+        <CopyField key={f.label} {...f} />
+      ))}
+      {result && !fields.some((f) => f.value === result.token) && (
+        <CopyField label="Token" value={result.token} />
       )}
     </Modal>
   );

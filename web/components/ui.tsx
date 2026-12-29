@@ -236,11 +236,23 @@ export function Modal({
 
 export function CopyField({ label, value }: { label: string; value: string }) {
   const [copied, setCopied] = useState(false);
+  const lines = value.split("\n").length;
   return (
     <Field label={label}>
       {(id) => (
-        <div className="flex gap-2">
-          <Input id={id} readOnly value={value} onFocus={(e) => e.target.select()} />
+        <div className="flex items-start gap-2">
+          {lines > 1 ? (
+            <Textarea
+              id={id}
+              readOnly
+              rows={Math.min(lines, 10)}
+              wrap="off"
+              value={value}
+              onFocus={(e) => e.target.select()}
+            />
+          ) : (
+            <Input id={id} readOnly value={value} onFocus={(e) => e.target.select()} />
+          )}
           <Button
             onClick={async () => {
               await navigator.clipboard.writeText(value);

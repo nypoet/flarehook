@@ -163,6 +163,8 @@ export interface Adapter {
    * senders that repeat a request without its body.
    */
   ignoresEmptyBody?: boolean;
+  /** How to fix the sender when a body is empty or is not JSON. */
+  bodyHint?: string;
 }
 
 /** Thrown by adapters when a payload cannot be understood. Maps to HTTP 400. */
