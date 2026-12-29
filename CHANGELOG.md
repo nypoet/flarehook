@@ -19,6 +19,11 @@ All notable changes to this project are documented here. The format follows
 
 - Destination types are listed alphabetically.
 
+### Fixed
+
+- Messages show the same severity as the alert log. A one-off alert was always
+  labelled "Info", and an ongoing one with info severity was labelled "Warning".
+
 ## [1.5.1] - 2026-12-29
 
 ### Added

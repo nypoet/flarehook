@@ -15,10 +15,11 @@ export function hexColor(alert: UnifiedAlert): string {
   return `#${colorFor(alert).toString(16).padStart(6, "0")}`;
 }
 
+const SEVERITY_LABELS = { critical: "Critical", warning: "Warning", info: "Info" };
+
+/** The same label as the alert log: the severity, or that the alert is over. */
 export function statusLabel(alert: UnifiedAlert): string {
-  if (alert.status === "resolved") return "Resolved";
-  if (alert.status === "firing") return alert.severity === "critical" ? "Critical" : "Warning";
-  return "Info";
+  return alert.status === "resolved" ? "Resolved" : SEVERITY_LABELS[alert.severity];
 }
 
 export function subject(alert: UnifiedAlert): string {
