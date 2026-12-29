@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-29
+
 ### Added
 
 - Apprise destination, through a self-hosted Apprise API server. It uses a
@@ -205,7 +207,8 @@ All notable changes to this project are documented here. The format follows
   Routing, with credentials encrypted at rest.
 - D1 schema, CI workflow and release deploy workflow.
 
-[Unreleased]: https://github.com/nypoet/flarehook/compare/v1.5.1...HEAD
+[Unreleased]: https://github.com/nypoet/flarehook/compare/v1.6.0...HEAD
+[1.6.0]: https://github.com/nypoet/flarehook/compare/v1.5.1...v1.6.0
 [1.5.1]: https://github.com/nypoet/flarehook/compare/v1.5.0...v1.5.1
 [1.5.0]: https://github.com/nypoet/flarehook/compare/v1.4.0...v1.5.0
 [1.4.0]: https://github.com/nypoet/flarehook/compare/v1.2.1...v1.4.0
