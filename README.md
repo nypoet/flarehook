@@ -1,3 +1,5 @@
+<img src="public/logo.svg" alt="" width="96" height="96">
+
 # Flarehook
 
 Homelab alert router and notification gateway that runs on Cloudflare Workers.

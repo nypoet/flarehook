@@ -39,7 +39,7 @@ export function App() {
       <header className="border-b border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-800">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
           <div className="flex items-center gap-2">
-            <span className="size-3 rounded-full bg-orange-500" aria-hidden="true" />
+            <img src="/logo.svg" alt="" className="size-7" />
             <span className="font-semibold">Flarehook</span>
           </div>
           <nav className="hidden gap-1 md:flex" aria-label="Main">
