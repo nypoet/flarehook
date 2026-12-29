@@ -43,6 +43,11 @@ const SECRET_FIELDS: Record<DestinationType, string[]> = {
   "nextcloud-talk": ["secret", ...SERVER_AUTH_SECRETS],
   // Apprise URLs contain the credentials of each service.
   apprise: ["urls", ...SERVER_AUTH_SECRETS],
+  pagerduty: ["routingKey"],
+  goalert: ["webhookUrl", ...SERVER_AUTH_SECRETS],
+  alerta: ["apiKey", ...SERVER_AUTH_SECRETS],
+  twilio: ["secret"],
+  resend: ["apiKey"],
 };
 
 class BadRequest extends Error {}

@@ -18,7 +18,12 @@ export type DestinationType =
   | "mattermost"
   | "rocket-chat"
   | "nextcloud-talk"
-  | "apprise";
+  | "apprise"
+  | "pagerduty"
+  | "goalert"
+  | "alerta"
+  | "twilio"
+  | "resend";
 
 export interface Me {
   email: string;

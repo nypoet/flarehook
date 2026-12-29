@@ -176,7 +176,7 @@ const TYPES: Record<DestinationType, { label: string; fields: FieldDef[] }> = {
     ],
   },
   email: {
-    label: "Email",
+    label: "Email (Cloudflare)",
     fields: [
       {
         key: "to",
@@ -414,6 +414,89 @@ const TYPES: Record<DestinationType, { label: string; fields: FieldDef[] }> = {
       ...accessFields,
     ],
   },
+  pagerduty: {
+    label: "PagerDuty",
+    fields: [
+      {
+        key: "routingKey",
+        label: "Integration key",
+        kind: "secret",
+        help: "In PagerDuty: Service → Integrations → Add integration → Events API v2.",
+      },
+      { key: "eu", label: "Account in the EU service region", kind: "checkbox" },
+    ],
+  },
+  goalert: {
+    label: "GoAlert",
+    fields: [
+      {
+        key: "webhookUrl",
+        label: "Integration key URL",
+        kind: "secret",
+        placeholder: "https://goalert.example.com/api/v2/generic/incoming?token=...",
+        help: "In GoAlert: Service → Integration Keys → Create, with the type Generic API.",
+      },
+      ...basicAuthFields,
+      ...accessFields,
+    ],
+  },
+  alerta: {
+    label: "Alerta",
+    fields: [
+      {
+        key: "serverUrl",
+        label: "API URL",
+        placeholder: "https://alerta.example.com/api",
+        help: "It must be reachable from the internet, for example through a Cloudflare Tunnel.",
+      },
+      { key: "apiKey", label: "API key", kind: "secret", help: "Needs the write:alerts scope." },
+      { key: "environment", label: "Environment", placeholder: "Production" },
+      ...accessFields,
+    ],
+  },
+  twilio: {
+    label: "SMS (Twilio)",
+    fields: [
+      { key: "accountSid", label: "Account SID", placeholder: "AC..." },
+      {
+        key: "apiKeySid",
+        label: "API key SID",
+        placeholder: "SK...",
+        help: "Optional. An API key can be revoked without affecting the rest of the account.",
+      },
+      {
+        key: "secret",
+        label: "Secret",
+        kind: "secret",
+        help: "The API key's secret, or the account's auth token when there is no API key.",
+      },
+      {
+        key: "from",
+        label: "Sender",
+        placeholder: "+15551234567",
+        help: "A Twilio number, sender ID or messaging service SID.",
+      },
+      { key: "to", label: "Recipient", placeholder: "+15557654321" },
+    ],
+  },
+  resend: {
+    label: "Email (Resend)",
+    fields: [
+      { key: "apiKey", label: "API key", kind: "secret", help: "Sending access is enough." },
+      {
+        key: "from",
+        label: "Sender",
+        placeholder: "alerts@example.com",
+        help: "An address on a domain verified in Resend.",
+      },
+      {
+        key: "to",
+        label: "Recipients",
+        placeholder: "you@example.com",
+        help: "Separate several addresses with commas.",
+      },
+    ],
+  },
   webhook: {
     label: "Webhook",
     fields: [
@@ -436,6 +519,8 @@ const TYPES: Record<DestinationType, { label: string; fields: FieldDef[] }> = {
     ],
   },
 };
+
+const SORTED_TYPES = Object.entries(TYPES).sort(([, a], [, b]) => a.label.localeCompare(b.label));
 
 const MASK = "••••••••";
 
@@ -610,7 +695,7 @@ function DestinationForm({
                 setConfig({});
               }}
             >
-              {Object.entries(TYPES).map(([value, t]) => (
+              {SORTED_TYPES.map(([value, t]) => (
                 <option key={value} value={value}>
                   {t.label}
                 </option>

@@ -15,7 +15,7 @@ export interface EmailConfig {
   from?: string;
 }
 
-const EMAIL_RE = /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/;
+export const EMAIL_RE = /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/;
 
 export function buildEmailHtml(n: Notification): string {
   const body = escapeHtml(plainBody(n)).replace(/\n/g, "<br>");

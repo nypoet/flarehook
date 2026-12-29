@@ -11,6 +11,13 @@ All notable changes to this project are documented here. The format follows
 - Apprise destination, through a self-hosted Apprise API server. It uses a
   configuration stored on the server or Apprise URLs kept in Flarehook, and
   reaches the many services Apprise supports.
+- PagerDuty, GoAlert and Alerta destinations. A recovery closes the incident
+  its alert opened.
+- SMS through Twilio, kept to three message segments, and email through Resend.
+
+### Changed
+
+- Destination types are listed alphabetically.
 
 ## [1.5.1] - 2026-12-29
 
