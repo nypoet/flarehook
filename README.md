@@ -20,8 +20,8 @@
 
 Flarehook receives webhooks from the services in your homelab, turns them into
 one common alert format, drops repeats, and sends what is left to the apps you
-already use. It runs on the Cloudflare Workers free plan, so it keeps working
-when your homelab does not.
+already use. It runs on the Cloudflare Workers free plan, so there is no server
+of yours that has to stay up for alerts to go out.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/hub-dark.svg">
@@ -147,6 +147,10 @@ retries failed deliveries.
 Flarehook has no server, container or database for you to maintain, and no port
 to open. A failed host or a full disk does not stop alerts from the services
 that are still running, and a typical homelab stays well within the free plan.
+
+Alerts leave your homelab over the internet, so while your connection is down
+they cannot reach Flarehook. For that case, have something outside your network
+watch it, such as a Cloudflare Tunnel health notification sent to Flarehook.
 
 It is not a good fit if your services cannot reach the internet, if everything
 has to stay on your own network, or if you route more events than the
