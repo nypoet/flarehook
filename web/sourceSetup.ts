@@ -95,6 +95,18 @@ const GUIDES: Record<string, SetupGuide> = {
       { label: "Secret", value: r.token },
     ],
   },
+  heartbeat: {
+    intro:
+      "Have something in your homelab open this address every minute. In Uptime Kuma, add a monitor of type HTTP(s) with the URL and headers below. Without Uptime Kuma, add the cron line on a server that is always on.",
+    fields: (r) => [
+      { label: "URL", value: r.webhook_url },
+      { label: "Headers", value: JSON.stringify({ Authorization: bearer(r) }, null, 2) },
+      {
+        label: "Cron line",
+        value: `* * * * * curl -fsS -m 10 -o /dev/null -H "Authorization: ${bearer(r)}" ${r.webhook_url}`,
+      },
+    ],
+  },
 };
 
 const DEFAULT_GUIDE: SetupGuide = {

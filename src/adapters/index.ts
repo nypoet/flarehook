@@ -2,6 +2,7 @@ import type { Adapter, AdapterType } from "../types";
 import { arr } from "./arr";
 import { cloudflare } from "./cloudflare";
 import { generic } from "./generic";
+import { heartbeat } from "./heartbeat";
 import { homeAssistant } from "./home-assistant";
 import { incus } from "./incus";
 import { proxmox } from "./proxmox";
@@ -16,6 +17,7 @@ export const adapters: Record<AdapterType, Adapter> = {
   arr,
   incus,
   cloudflare,
+  heartbeat,
   generic,
 };
 

@@ -8,6 +8,9 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- Heartbeat source. Your homelab checks in every minute, and Flarehook alerts
+  you when the check-ins stop, for example because the internet connection or
+  the power is out. You also hear when it is back and how long it was gone.
 - A logo, shown in the dashboard and the browser tab.
 
 ## [1.6.0] - 2026-12-29

@@ -35,6 +35,7 @@ describe("source setup", () => {
     "arr",
     "incus",
     "cloudflare",
+    "heartbeat",
     "generic",
   ])("%s: has the address and the token among the values to paste", (type) => {
     const values = setupFor(type)

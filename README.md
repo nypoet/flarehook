@@ -33,6 +33,8 @@ of yours that has to stay up for alerts to go out.
 - **Deduplication.** Repeats are held back for a cooldown you choose.
   Recoveries always get through and say how many repeats were held back, and a
   service that flaps between up and down does not flood your phone.
+- **Heartbeat.** Your homelab checks in every minute. When it goes silent,
+  because the internet, the power or a host is down, you get an alert.
 - **Routing rules.** Match on source, severity and tags. Quiet hours drop
   alerts or collect them into a digest, and can let critical ones through.
 - **Reliable delivery.** Deliveries that fail because of a timeout, a rate
@@ -149,8 +151,7 @@ to open. A failed host or a full disk does not stop alerts from the services
 that are still running, and a typical homelab stays well within the free plan.
 
 Alerts leave your homelab over the internet, so while your connection is down
-they cannot reach Flarehook. For that case, have something outside your network
-watch it, such as a Cloudflare Tunnel health notification sent to Flarehook.
+they cannot reach Flarehook. Add a heartbeat to hear about the outage itself.
 
 It is not a good fit if your services cannot reach the internet, if everything
 has to stay on your own network, or if you route more events than the

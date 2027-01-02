@@ -76,6 +76,7 @@ export type AdapterType =
   | "arr"
   | "incus"
   | "cloudflare"
+  | "heartbeat"
   | "generic";
 
 export interface SourceRow {

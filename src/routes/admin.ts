@@ -1,10 +1,12 @@
 import { Hono } from "hono";
 import { adapters } from "../adapters";
 import { parseGenericConfig } from "../adapters/generic";
+import { parseHeartbeatConfig } from "../adapters/heartbeat";
 import { destinations as drivers, getDriver } from "../destinations";
 import { SERVER_AUTH_SECRETS } from "../destinations/server";
 import { invalidateConfig, isValidTimeZone } from "../engine/config";
 import { deliverTo } from "../engine/deliver";
+import { type HeartbeatRow, resetHeartbeat } from "../engine/heartbeat";
 import { parseClock } from "../engine/router";
 import { ChannelKeyError, decryptJson, encryptJson, generateToken, sha256Hex } from "../lib/crypto";
 import { type AdminVariables, adminAuth, authMode } from "../middleware/adminAuth";
@@ -108,7 +110,15 @@ admin.get("/me", (c) => c.json({ ...c.get("user"), authMode: authMode(c.env) }))
 
 // --- Sources -----------------------------------------------------------------
 
-function publicSource(row: SourceRow, origin: string) {
+function publicHeartbeat(row: HeartbeatRow | null | undefined) {
+  if (!row) return { state: "waiting" };
+  return {
+    state: row.down_since === null ? "online" : "offline",
+    last_seen_at: row.last_seen_at,
+  };
+}
+
+function publicSource(row: SourceRow, origin: string, beat?: HeartbeatRow | null) {
   const { token_hash: _hash, config_json, ...rest } = row;
   return {
     ...rest,
@@ -116,6 +126,7 @@ function publicSource(row: SourceRow, origin: string) {
     enabled: row.enabled === 1,
     config: JSON.parse(config_json || "{}"),
     webhook_url: `${origin}/ingest/${row.slug}`,
+    ...(row.adapter_type === "heartbeat" ? { heartbeat: publicHeartbeat(beat) } : {}),
   };
 }
 
@@ -127,13 +138,19 @@ function slugify(value: string): string {
     .slice(0, 64);
 }
 
+const CONFIG_PARSERS: Record<string, (config: unknown) => unknown> = {
+  generic: parseGenericConfig,
+  heartbeat: parseHeartbeatConfig,
+};
+
 function sourceConfig(adapterType: string, value: unknown): string {
   const config = value ?? {};
-  if (adapterType === "generic") {
+  const parse = CONFIG_PARSERS[adapterType];
+  if (parse) {
     try {
-      parseGenericConfig(config);
+      parse(config);
     } catch (err) {
-      throw new BadRequest(err instanceof Error ? err.message : "invalid generic config");
+      throw new BadRequest(err instanceof Error ? err.message : "invalid config");
     }
   } else if (typeof config !== "object" || config === null || Array.isArray(config)) {
     throw new BadRequest("config must be an object");
@@ -147,12 +164,15 @@ function tokenResponse(origin: string, slug: string, token: string) {
 }
 
 admin.get("/sources", async (c) => {
-  const { results } = await c.env.DB.prepare(
-    "SELECT * FROM sources ORDER BY name",
-  ).all<SourceRow>();
+  const [sources, beats] = await c.env.DB.batch([
+    c.env.DB.prepare("SELECT * FROM sources ORDER BY name"),
+    c.env.DB.prepare("SELECT * FROM heartbeats"),
+  ]);
+  const results = (sources?.results ?? []) as SourceRow[];
+  const beatOf = new Map(((beats?.results ?? []) as HeartbeatRow[]).map((h) => [h.source_id, h]));
   const origin = new URL(c.req.url).origin;
   return c.json({
-    items: results.map((r) => publicSource(r, origin)),
+    items: results.map((r) => publicSource(r, origin, beatOf.get(r.id))),
     adapterTypes: Object.keys(adapters),
   });
 });
@@ -164,6 +184,10 @@ admin.post("/sources", async (c) => {
   if (!Object.hasOwn(adapters, adapterType)) throw new BadRequest("unknown adapter_type");
   const slug = slugify(typeof b.slug === "string" && b.slug ? b.slug : name);
   if (!slug) throw new BadRequest("slug must contain letters or digits");
+  // GET /ingest/check answers the dashboard's reachability check.
+  if (adapterType === "heartbeat" && slug === "check") {
+    throw new BadRequest('the slug "check" is reserved');
+  }
   const config = sourceConfig(adapterType, b.config);
   const token = generateToken();
   const now = Date.now();
@@ -211,8 +235,17 @@ admin.patch("/sources/:id", async (c) => {
       id,
     )
     .first<SourceRow>();
+  let beat: HeartbeatRow | null = null;
+  if (existing.adapter_type === "heartbeat") {
+    if (row && row.enabled !== existing.enabled) {
+      await c.env.DB.batch(resetHeartbeat(c.env, existing));
+    }
+    beat = await c.env.DB.prepare("SELECT * FROM heartbeats WHERE source_id = ?")
+      .bind(id)
+      .first<HeartbeatRow>();
+  }
   invalidateConfig();
-  return c.json({ source: publicSource(row as SourceRow, new URL(c.req.url).origin) });
+  return c.json({ source: publicSource(row as SourceRow, new URL(c.req.url).origin, beat) });
 });
 
 admin.post("/sources/:id/token", async (c) => {
@@ -238,6 +271,7 @@ admin.delete("/sources/:id", async (c) => {
   // discarded with it, along with its deduplication state.
   await c.env.DB.batch([
     c.env.DB.prepare("DELETE FROM sources WHERE id = ?").bind(id),
+    c.env.DB.prepare("DELETE FROM heartbeats WHERE source_id = ?").bind(id),
     c.env.DB.prepare(
       "DELETE FROM digest_queue WHERE json_extract(alert_json, '$.sourceInstance') = ?",
     ).bind(source.slug),

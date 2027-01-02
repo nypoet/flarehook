@@ -27,6 +27,7 @@ const ADAPTER_LABELS: Record<string, string> = {
   arr: "Sonarr / Radarr / *arr",
   incus: "Incus / IncusOS",
   cloudflare: "Cloudflare notifications",
+  heartbeat: "Heartbeat",
   generic: "Generic JSON",
 };
 
@@ -37,6 +38,26 @@ const GENERIC_EXAMPLE = `{
   "fingerprint": "my-app:{{monitor.id}}",
   "statusMap": { "down": "firing", "up": "resolved" }
 }`;
+
+interface HeartbeatFields {
+  timeoutMinutes: string;
+  severity: string;
+  reminderHours: string;
+}
+
+function heartbeatFields(config: Record<string, unknown> = {}): HeartbeatFields {
+  return {
+    timeoutMinutes: String(config.timeoutMinutes ?? 10),
+    severity: String(config.severity ?? "critical"),
+    reminderHours: String(config.reminderHours || ""),
+  };
+}
+
+const HEARTBEAT_STATES = {
+  waiting: { color: "gray", label: "waiting for first check-in" },
+  online: { color: "green", label: "online" },
+  offline: { color: "red", label: "offline" },
+} as const;
 
 export function SourcesPage() {
   const { data, error, reload } = useLoad(() =>
@@ -108,7 +129,17 @@ export function SourcesPage() {
                   <Badge>{ADAPTER_LABELS[s.adapter_type] ?? s.adapter_type}</Badge>
                   {!s.enabled && <Badge color="amber">disabled</Badge>}
                   {s.store_raw && <Badge color="blue">storing payloads</Badge>}
+                  {s.enabled && s.heartbeat && (
+                    <Badge color={HEARTBEAT_STATES[s.heartbeat.state].color}>
+                      {HEARTBEAT_STATES[s.heartbeat.state].label}
+                    </Badge>
+                  )}
                 </div>
+                {s.enabled && s.heartbeat?.last_seen_at && (
+                  <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
+                    Last check-in: {new Date(s.heartbeat.last_seen_at).toLocaleString()}
+                  </p>
+                )}
                 <code className="mt-1 block truncate text-xs text-slate-500 dark:text-slate-400">
                   {s.webhook_url}
                 </code>
@@ -170,6 +201,8 @@ function SourceForm({
   const [config, setConfig] = useState(
     source && Object.keys(source.config).length ? JSON.stringify(source.config, null, 2) : "",
   );
+  const [beat, setBeat] = useState(heartbeatFields(source?.config));
+  const isHeartbeat = adapterType === "heartbeat";
   const [error, setError] = useState<unknown>();
   const [saving, setSaving] = useState(false);
 
@@ -183,6 +216,12 @@ function SourceForm({
         } catch {
           throw new Error("Mapping config is not valid JSON");
         }
+      } else if (isHeartbeat) {
+        parsedConfig = {
+          timeoutMinutes: Number(beat.timeoutMinutes),
+          severity: beat.severity,
+          reminderHours: Number(beat.reminderHours),
+        };
       }
       if (source) {
         await api("PATCH", `/sources/${source.id}`, {
@@ -276,12 +315,58 @@ function SourceForm({
           )}
         </Field>
       )}
-      <Checkbox
-        label="Store raw payloads"
-        help="Keeps the original webhook body in the alert log. Useful while setting up a source."
-        checked={storeRaw}
-        onChange={setStoreRaw}
-      />
+      {isHeartbeat ? (
+        <>
+          <Field
+            label="Offline after (minutes)"
+            help="How long without a check-in before you get an alert. At least 5. Checked every five minutes."
+          >
+            {(id) => (
+              <Input
+                id={id}
+                type="number"
+                min={5}
+                value={beat.timeoutMinutes}
+                onChange={(e) => setBeat({ ...beat, timeoutMinutes: e.target.value })}
+              />
+            )}
+          </Field>
+          <Field label="Severity">
+            {(id) => (
+              <Select
+                id={id}
+                value={beat.severity}
+                onChange={(e) => setBeat({ ...beat, severity: e.target.value })}
+              >
+                <option value="critical">Critical</option>
+                <option value="warning">Warning</option>
+                <option value="info">Info</option>
+              </Select>
+            )}
+          </Field>
+          <Field
+            label="Remind every (hours)"
+            help="Repeats the alert while it is still offline. Leave empty for no reminders."
+          >
+            {(id) => (
+              <Input
+                id={id}
+                type="number"
+                min={0}
+                value={beat.reminderHours}
+                onChange={(e) => setBeat({ ...beat, reminderHours: e.target.value })}
+              />
+            )}
+          </Field>
+        </>
+      ) : (
+        <Checkbox
+          label="Store raw payloads"
+          help="Keeps the original webhook body in the alert log. Useful while setting up a source."
+          checked={storeRaw}
+          onChange={setStoreRaw}
+        />
+      )}
     </Modal>
   );
 }

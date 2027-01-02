@@ -1,6 +1,7 @@
-import { Hono } from "hono";
+import { type Context, Hono } from "hono";
 import { createMiddleware } from "hono/factory";
 import { getAdapter } from "../adapters";
+import { checkIn } from "../engine/heartbeat";
 import { processAlert } from "../engine/pipeline";
 import { logRejected } from "../engine/rejected";
 import { type IngestVariables, ingestAuth } from "../middleware/ingestAuth";
@@ -35,8 +36,23 @@ const rateLimit = createMiddleware<{ Bindings: Env }>(async (c, next) => {
  */
 ingest.get("/check", (c) => c.body(null, 204));
 
+type IngestContext = Context<{ Bindings: Env; Variables: IngestVariables }>;
+
+async function acceptCheckIn(c: IngestContext) {
+  const delivery = await checkIn(c.env, c.get("source"));
+  if (delivery) c.executionCtx.waitUntil(delivery);
+  return c.json({ status: "ok" }, 200, { "cache-control": "no-store" });
+}
+
+/** Heartbeats can check in with GET, for monitors that only open an address. */
+ingest.get("/:sourceSlug", rateLimit, ingestAuth, async (c) => {
+  if (c.get("source").adapter_type === "heartbeat") return acceptCheckIn(c);
+  return c.json({ error: "send alerts to this source with POST" }, 405, { allow: "POST" });
+});
+
 ingest.post("/:sourceSlug", rateLimit, ingestAuth, async (c) => {
   const source = c.get("source");
+  if (source.adapter_type === "heartbeat") return acceptCheckIn(c);
   const adapter = getAdapter(source.adapter_type);
   if (!adapter) return c.json({ error: "source has an unknown adapter type" }, 500);
 
