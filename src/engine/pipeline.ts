@@ -17,6 +17,8 @@ export interface PipelineResult {
   fingerprint: string;
   /** Resolves once background delivery and logging finish. */
   background?: Promise<void>;
+  /** Outbound requests `background` makes. */
+  requests?: number;
 }
 
 /**
@@ -113,7 +115,12 @@ export async function dispatch(
     console.error("delivery failed", err);
   });
 
-  return { action: "sent", fingerprint: alert.fingerprint, background };
+  return {
+    action: "sent",
+    fingerprint: alert.fingerprint,
+    background,
+    requests: routing.deliver.length,
+  };
 }
 
 export function outcome(results: DeliveryResult[]): ActionTaken {

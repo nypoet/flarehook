@@ -1,6 +1,7 @@
 import type { AlertStateRow, Env, UnifiedAlert } from "../types";
 import { getConfig, invalidateConfig, type RuntimeConfig } from "./config";
 import { flushDigests } from "./digest";
+import { checkHeartbeats } from "./heartbeat";
 import { dispatch } from "./pipeline";
 import { runRetries } from "./retry";
 import { route } from "./router";
@@ -26,6 +27,7 @@ export async function runScheduled(env: Env, cron: string, now = Date.now()): Pr
   invalidateConfig();
   const config = await getConfig(env, now);
   let budget = REQUEST_BUDGET;
+  budget -= await checkHeartbeats(env, config, now, budget);
   budget -= await releaseHeld(env, config, now, budget);
   budget -= await flushDigests(env, config, now, budget);
   await runRetries(env, now, budget);

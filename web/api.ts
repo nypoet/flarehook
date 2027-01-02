@@ -41,6 +41,7 @@ export interface Source {
   store_raw: boolean;
   enabled: boolean;
   webhook_url: string;
+  heartbeat?: { state: "waiting" | "online" | "offline"; last_seen_at?: number };
   created_at: number;
   updated_at: number;
 }
